@@ -1,0 +1,15 @@
+{
+  "name": "agora-enem-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:setup": "node db/setup-local-db.mjs",
+    "account:reset-password": "node db/start-local-db.mjs && node scripts/reset-password.mjs",
+    "start": "node db/start-local-db.mjs && node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+.env
+.agora-data/
+.DS_Store

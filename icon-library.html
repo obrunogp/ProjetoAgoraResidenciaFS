@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ágora — Biblioteca de ícones</title>
+  <style>
+    :root { --cream:#FCF9F2; --paper:#FFFDF8; --navy:#263A4A; --muted:#71808B; --coral:#B85F68; --gold:#E1AF51; --line:#EAE1D2; --olive:#798C53; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--cream); color:var(--navy); font:16px/1.5 'DM Sans', system-ui, -apple-system, sans-serif; }
+    .page { max-width:1120px; margin:0 auto; padding:32px 24px 56px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:46px; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:1.15rem; letter-spacing:.02em; }
+    .brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; background:var(--coral); color:white; font-size:24px; box-shadow:0 4px 0 #934752; }
+    .back { color:var(--navy); text-decoration:none; font-weight:700; padding:10px 16px; border:1px solid var(--line); border-radius:999px; background:var(--paper); }
+    .back:hover { border-color:var(--gold); }
+    .eyebrow { color:#A86D48; font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.16em; }
+    h1 { margin:6px 0 10px; font-size:clamp(2rem,5vw,3.2rem); line-height:1.05; letter-spacing:-.04em; }
+    .intro { max-width:680px; color:var(--muted); font-size:1.03rem; }
+    .count { display:inline-flex; margin-top:22px; padding:7px 13px; background:#F1E4C7; border-radius:999px; color:#76523C; font-size:.82rem; font-weight:800; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-top:34px; }
+    .card { min-height:204px; padding:18px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:var(--paper); border:1.5px solid var(--line); border-radius:22px; box-shadow:0 5px 0 rgba(116,83,55,.08); transition:transform .16s, box-shadow .16s; }
+    .card:hover { transform:translateY(-3px); box-shadow:0 8px 0 rgba(116,83,55,.08); }
+    .art { display:grid; place-items:center; height:112px; width:100%; margin-bottom:10px; }
+    .art img { width:94px; height:94px; object-fit:contain; }
+    h2 { margin:0; font-size:1rem; }
+    code { margin-top:4px; color:var(--muted); font: .74rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .footnote { margin-top:32px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:.88rem; }
+    @media(max-width:600px) { .page { padding:22px 16px 36px; } .topbar { margin-bottom:34px; } .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .card { min-height:178px; padding:14px 10px; border-radius:18px; } .art { height:96px; } .art img { width:80px; height:80px; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">α</span> Ágora</div>
+      <a class="back" href="./index.html">← Voltar à plataforma</a>
+    </header>
+    <section aria-labelledby="page-title">
+      <div class="eyebrow">Sistema visual da Ágora</div>
+      <h1 id="page-title">Biblioteca de ícones</h1>
+      <p class="intro">Ícones vetoriais com formas simples, cores chapadas e contrastes claros, seguindo o estilo visual das trilhas da Ágora. Os arquivos têm fundo transparente e podem ser reutilizados pela plataforma.</p>
+      <span class="count">21 ícones • SVG e PNG • fundo transparente</span>
+    </section>
+    <section class="grid" aria-label="Ícones disponíveis">
+      <article class="card"><div class="art"><img src="./assets/icons/lock.svg" alt=""></div><h2>Cadeado</h2><code>lock.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/book.svg" alt=""></div><h2>Livro aberto</h2><code>book.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/brain.svg" alt=""></div><h2>Cérebro</h2><code>brain.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/bulb.svg" alt=""></div><h2>Lâmpada</h2><code>bulb.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/scroll.svg" alt=""></div><h2>Pergaminho</h2><code>scroll.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/temple.svg" alt=""></div><h2>Templo</h2><code>temple.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/trophy.svg" alt=""></div><h2>Troféu</h2><code>trophy.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/star.svg" alt=""></div><h2>Estrela</h2><code>star.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/chest.svg" alt=""></div><h2>Baú</h2><code>chest.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/check.svg" alt=""></div><h2>Resposta correta</h2><code>check.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/magnifier.svg" alt=""></div><h2>Lupa</h2><code>magnifier.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/olive-branch.svg" alt=""></div><h2>Ramo de oliveira</h2><code>olive-branch.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/flame.svg" alt=""></div><h2>Sequência diária</h2><code>flame.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/coin.svg" alt=""></div><h2>Moeda de conhecimento</h2><code>coin.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/start.svg" alt=""></div><h2>Começar</h2><code>start.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/microscope.svg" alt=""></div><h2>Microscópio</h2><code>microscope.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/globe.png" alt=""></div><h2>Globo terrestre</h2><code>globe.png</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/test-tube.svg" alt=""></div><h2>Tubo de ensaio</h2><code>test-tube.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/cell.svg" alt=""></div><h2>Célula</h2><code>cell.svg</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/dna.png" alt=""></div><h2>DNA</h2><code>dna.png</code></article>
+      <article class="card"><div class="art"><img src="./assets/icons/sun.svg" alt=""></div><h2>Sol</h2><code>sun.svg</code></article>
+    </section>
+    <p class="footnote">Os ícones SVG e PNG estão em <code>assets/icons/</code> e podem ser usados na plataforma. O troféu já fazia parte da biblioteca.</p>
+  </main>
+</body>
+</html>
