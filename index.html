@@ -668,10 +668,10 @@
        HUB DO ALUNO
     ========================================================= */
     .hub-header-banner {
-      background: white;
+      background: linear-gradient(120deg, #FFF5E9 0%, #F0F6E8 55%, #EAF3F2 100%);
       border-radius: 28px;
       padding: 22px 26px;
-      border: 2px solid var(--border-warm);
+      border: 1.5px solid #E7E0D3;
       box-shadow: var(--shadow);
       display: flex;
       justify-content: space-between;
@@ -708,6 +708,7 @@
 
     .hub-tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       background: var(--bg-cream);
       padding: 6px;
@@ -731,6 +732,38 @@
     }
 
     .hub-tab.active { background: var(--navy); color: white; }
+
+    .enem-practice { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start; }
+    .public-subjects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .public-subject-card { background:var(--bg-card); border:2px solid var(--border-warm); border-radius:24px; padding:22px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .public-subject-card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--subject-color); }
+    .public-subject-card h2 { color:var(--navy); font-size:1.18rem; margin:8px 0; }
+    .public-subject-card p { color:var(--navy-soft); font-size:.9rem; line-height:1.55; margin:0; }
+    @media(max-width:850px) { .public-subjects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:560px) { .public-subjects-grid { grid-template-columns:1fr; } }
+    .enem-question-card, .enem-side-card { background:var(--bg-card); border:2px solid var(--border-warm); border-radius:26px; box-shadow:var(--shadow); }
+    .enem-question-card { padding:clamp(20px,4vw,38px); }
+    .enem-side-card { padding:22px; }
+    .enem-filters { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    .enem-filters select { min-width:170px; padding:11px 14px; border:1.5px solid var(--border-warm); border-radius:14px; background:var(--bg-card); color:var(--navy); font:700 .9rem 'DM Sans',sans-serif; }
+    .enem-meta { color:var(--coral); font-weight:800; font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; }
+    .enem-context { color:var(--navy-soft); line-height:1.75; margin:18px 0; white-space:pre-line; }
+    .enem-statement { color:var(--navy); font-weight:800; font-size:1.12rem; line-height:1.6; }
+    .enem-alternatives { display:grid; gap:10px; margin:24px 0; }
+    .enem-alternative { display:flex; gap:12px; align-items:flex-start; width:100%; padding:15px; text-align:left; border:1.5px solid var(--border-warm); border-radius:16px; background:var(--bg-card); color:var(--navy); font:inherit; cursor:pointer; }
+    .enem-alternative:hover, .enem-alternative.selected { border-color:var(--coral); background:#fff6f1; }
+    .enem-alternative.correct { border-color:#55a76f; background:#effaf1; }
+    .enem-alternative.incorrect { border-color:#dc7777; background:#fff2f0; }
+    .enem-letter { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--bg-cream); font-weight:900; }
+    .enem-feedback { padding:15px 17px; border-radius:16px; font-weight:700; line-height:1.5; margin:0 0 18px; }
+    .enem-feedback[hidden] { display:none; }
+    .enem-toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
+    .enem-toolbar-label { color:var(--navy-soft); font-size:.84rem; font-weight:700; }
+    .enem-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; padding-top:18px; border-top:1px solid var(--border-warm); }
+    .enem-actions .btn { min-width:190px; }
+    @media(max-width:560px) { .enem-toolbar { align-items:flex-start; } .enem-actions { display:grid; grid-template-columns:1fr; } .enem-actions .btn { width:100%; } }
+    .enem-source { display:inline-block; margin-top:18px; color:var(--navy-soft); font-size:.82rem; }
+    @media(max-width:800px) { .enem-practice { grid-template-columns:1fr; } .enem-side-card { order:-1; } }
 
     .hub-stats-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 18px; margin-bottom: 26px; }
     @media (max-width: 920px) { .hub-stats-grid { grid-template-columns: 1fr; } }
@@ -772,23 +805,25 @@
     @media (max-width: 620px) { .subjects-hub-grid { grid-template-columns: 1fr; } }
 
     .hub-subject-card {
-      background: white;
-      border-radius: 26px;
-      padding: 22px;
-      border: 2px solid var(--border-warm);
-      border-top: 6px solid var(--subject-color, var(--coral));
-      box-shadow: var(--shadow);
+      background:linear-gradient(145deg,color-mix(in srgb,var(--subject-color,#84A92C) 5%,white),white 58%);
+      border-radius:22px;
+      padding:20px;
+      border:1px solid var(--border-warm);
+      border-left:4px solid var(--subject-color,var(--coral));
+      box-shadow:0 8px 22px rgba(39,53,61,.06);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap:14px;
+      transition:transform .18s ease,box-shadow .18s ease;
     }
+    .hub-subject-card:hover { transform:translateY(-3px); box-shadow:0 14px 28px rgba(39,53,61,.11); }
 
     .hub-subj-top { display: flex; align-items: center; gap: 16px; }
     .hub-subj-badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: white; display: inline-block; margin-bottom: 6px; }
     .subtopics-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .subtopic-tag { background: var(--bg-cream); border: 1px solid var(--border-warm); padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: var(--navy-soft); }
-    .hub-subj-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1.5px solid #F3EFE6; }
+    .hub-subj-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--border-warm); }
     .subject-filters { display:flex; gap:9px; flex-wrap:wrap; margin:14px 0 18px; }
     .subject-filter { border:1.5px solid var(--border-warm); background:#fff; color:var(--navy-soft); border-radius:999px; padding:9px 16px; font:700 .88rem 'DM Sans',sans-serif; cursor:pointer; }
     .subject-filter:hover { border-color:var(--navy); }
@@ -1402,7 +1437,6 @@
         <button class="theme-toggle" id="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Ativar modo escuro" aria-pressed="false"><span aria-hidden="true">🌙</span></button>
         <button class="nav-link nav-hide-mobile" onclick="scrollToLanding('landing-subjects')">Disciplinas</button>
         <button class="nav-link nav-hide-mobile" onclick="scrollToLanding('landing-proposal')">Nossa proposta</button>
-        <button class="nav-hub-btn" onclick="openHub('subjects')">Hub do aluno</button>
         <button class="nav-cta" onclick="goToScreen('login')">Conta</button>
       </div>
     </header>
@@ -1419,8 +1453,8 @@
         <h1 class="hero-headline">Aprender pode ser uma grande <span>aventura.</span></h1>
         <p class="hero-sub">Explore ideias, responda desafios e avance no seu ritmo em todas as matérias do ENEM, guiado por mentores que dão vida ao conhecimento.</p>
         <div class="hero-actions">
-          <button class="btn btn-primary" onclick="goToScreen('goal')">Começar agora <span aria-hidden="true">⟶</span></button>
-          <button class="link-underlined" onclick="goToScreen('login')">Já tenho conta ↗</button>
+          <button class="btn btn-primary" onclick="startRegistration()">Começar agora <span aria-hidden="true">⟶</span></button>
+          <button class="link-underlined" onclick="startLogin()">Já tenho uma conta ↗</button>
         </div>
       </div>
       <div class="hero-visual">
@@ -1441,7 +1475,7 @@
         <div class="landing-copy" style="text-align:right">
           <h2>Uma trilha com a cara de cada <span>matéria.</span></h2>
           <p>De Matemática com Pitágoras a Biologia com Robert Hooke: cada disciplina tem atividades, ícones e explicações feitas para acompanhar o seu ritmo.</p>
-          <button class="btn btn-primary btn-sm" onclick="openHub('subjects')">Conheça as matérias</button>
+          <button class="btn btn-primary btn-sm" onclick="showPublicSubjects()">Conheça as matérias</button>
         </div>
       </div>
     </section>
@@ -1451,7 +1485,7 @@
         <div class="landing-copy">
           <h2>Mantenha sua <span>ofensiva</span></h2>
           <p>Escolha um ritmo que combina com sua rotina e acompanhe sua evolução nas matérias. Cada etapa concluída aproxima você da sua meta.</p>
-          <button class="btn btn-primary btn-sm" onclick="goToScreen('goal')">Defina sua meta diária</button>
+          <button class="btn btn-primary btn-sm" onclick="startRegistration()">Defina sua meta diária</button>
         </div>
         <div class="streak-visual">
           <img class="streak-illustration" src="./assets/home/landing-streak.png" alt="Resumo semanal, meta diária de estudos e progresso no ENEM com mentor">
@@ -1478,12 +1512,22 @@
           <div class="why-points"><div class="why-point">Desafios interativos</div><div class="why-point">Explicações detalhadas</div><div class="why-point">Acompanhe sua evolução</div></div>
         </div>
         <div class="landing-cta" style="margin-top:68px">
-          <div><h2>Sua aventura começa agora.</h2><p>Personalize seu avatar e descubra uma nova maneira de estudar, explorar seus conhecimentos e transformar conquistas em resultados.</p><button class="btn btn-secondary btn-sm" style="margin-top:18px" onclick="goToScreen('goal')">Começar minha jornada →</button></div>
+        <div><h2>Sua aventura começa agora.</h2><p>Personalize seu avatar e descubra uma nova maneira de estudar, explorar seus conhecimentos e transformar conquistas em resultados.</p><button class="btn btn-secondary btn-sm" style="margin-top:18px" onclick="startRegistration()">Começar minha jornada →</button></div>
           <div class="mockup-stack" aria-hidden="true"><div class="mockup-card">🌿 Natureza<strong>Biologia</strong><div class="mockup-progress"><i></i></div><small>Progresso na trilha</small></div><div class="mockup-card">🟣 Matemática<strong>Álgebra</strong><div class="mockup-progress"><i style="width:68%;background:#7C3AED"></i></div><small>Próxima aula: funções</small></div></div>
         </div>
       </div>
     </section>
     <footer class="landing-footer"><div class="landing-footer-inner"><div class="landing-footer-brand"><span class="footer-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="7" cy="7" r="2.2" fill="white" stroke="none"/><circle cx="17" cy="17" r="2.2" fill="white" stroke="none"/><path d="M9 7h6a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6"/></svg></span> Ágora <small>Aprender pode ser uma grande aventura.</small></div><small>© 2026 Ágora · Todos os direitos reservados</small></div></footer>
+  </section>
+
+  <section id="screen-subjects-public" class="screen">
+    <div class="landing-inner" style="padding:64px 0 82px;">
+      <div class="hero-eyebrow"><span class="eyebrow-dash"></span> EXPLORE A ÁGORA</div>
+      <h1 class="hero-headline" style="margin:14px 0 12px;">Conheça as <span>matérias</span></h1>
+      <p class="hero-sub" style="max-width:760px;margin-bottom:32px;">Descubra as áreas de estudo e os mentores que acompanham cada jornada.</p>
+      <div id="public-subjects-grid" class="public-subjects-grid"></div>
+      <button class="btn btn-secondary" style="margin-top:28px;" onclick="goToScreen('home')">← Voltar ao início</button>
+    </div>
   </section>
 
   <!-- SCREEN 2: TELA DE LOGIN / CADASTRO -->
@@ -1547,16 +1591,6 @@
           </button>
         </form>
 
-        <div class="divider-or">ou acesse rapidamente</div>
-
-        <button class="social-btn" onclick="quickDemoLogin()">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/></svg>
-          Continuar com Google (Demo)
-        </button>
-
-        <p style="text-align:center; font-size:0.85rem; color:var(--navy-soft); margin-top:14px;">
-          Primeira vez aqui? <a href="javascript:void(0)" onclick="goToScreen('goal')" style="color:var(--coral); font-weight:700;">Configurar minha meta primeiro</a>
-        </p>
       </div>
     </div>
   </section>
@@ -1764,18 +1798,55 @@
           <div class="mini-bar-track">
             <div class="mini-bar-fill" id="hub-overall-bar" style="width: 0%; background: var(--purple);"></div>
           </div>
-          <small style="color: var(--navy-soft);">Todas as 4 áreas do ENEM (sem Redação).</small>
+          <small style="color: var(--navy-soft);">Acompanhe sua evolução nas áreas do ENEM.</small>
         </div>
       </div>
 
       <div style="margin-bottom: 8px;">
         <h3 style="font-size: 1.4rem;">Trilhas por Matéria</h3>
         <p style="color: var(--navy-soft); font-size: 0.92rem;">Cada matéria tem seu próprio tabuleiro em espiral e mentor exclusivo.</p>
-        <small id="database-status" style="display:block;margin-top:5px;color:var(--navy-soft);font-weight:700;">Verificando conexão com o banco…</small>
       </div>
       <div class="subject-filters" id="subject-filters" role="group" aria-label="Filtrar matérias"></div>
       <div class="subjects-hub-grid" id="hub-subjects-grid"></div>
     </div>
+
+    <section id="hub-tab-enem" style="display:none;">
+      <div class="landing-section alt" style="padding:34px 0;margin-bottom:22px;border-radius:26px;">
+        <div class="landing-inner">
+          <span class="hero-eyebrow"><span class="eyebrow-dash"></span> PRÁTICA COM QUESTÕES OFICIAIS</span>
+          <h2 style="margin:12px 0 8px;">Treine com questões do <span>ENEM</span></h2>
+          <p style="margin:0;color:var(--navy-soft);">Pratique questões de todas as áreas do ENEM. Escolha o ano, responda no seu ritmo e confira o gabarito ao final.</p>
+        </div>
+      </div>
+      <div class="enem-practice">
+        <article class="enem-question-card">
+          <div class="enem-toolbar">
+            <button class="btn btn-secondary btn-sm" onclick="goToScreen('hub')">← Voltar ao hub</button>
+            <span class="enem-toolbar-label">Uma questão por vez</span>
+          </div>
+          <div class="enem-filters">
+            <select id="enem-area-filter" aria-label="Área do conhecimento">
+              <option value="">Todas as áreas</option>
+              <option value="linguagens">Linguagens</option>
+              <option value="ciencias-humanas">Ciências Humanas</option>
+              <option value="ciencias-natureza">Ciências da Natureza</option>
+              <option value="matematica">Matemática</option>
+            </select>
+            <select id="enem-year-filter" aria-label="Ano da prova"><option value="">Todos os anos</option></select>
+          </div>
+          <div id="enem-question-content"><p style="color:var(--navy-soft);">Prepare uma questão para começar.</p></div>
+          <div class="enem-actions">
+            <button class="btn btn-primary" id="enem-load-button" onclick="loadEnemQuestion()">Começar prática →</button>
+            <button class="btn btn-primary" id="enem-answer-button" onclick="answerEnemQuestion()" disabled hidden>Conferir resposta</button>
+          </div>
+        </article>
+        <aside class="enem-side-card">
+          <h3 style="margin-bottom:8px;">Uma questão por vez</h3>
+          <p style="color:var(--navy-soft);line-height:1.6;">Pratique com itens de provas anteriores e confira o gabarito depois de responder.</p>
+          <div style="margin-top:18px;padding:14px;border-radius:16px;background:var(--bg-cream);color:var(--navy-soft);font-size:.88rem;line-height:1.5;">As questões incluem o ano, a área e a fonte para você contextualizar cada desafio.</div>
+        </aside>
+      </div>
+    </section>
 
     <!-- ABA 2 -->
     <div id="hub-tab-profile" style="display: none;">
@@ -1836,7 +1907,7 @@
           </div>
         </div>
 
-        <div class="study-home-grid">
+        <div class="study-home-grid" id="study-home-grid">
         <main class="study-board-card">
           <div class="study-board-banner" id="board-banner">
             <div><small id="study-area-label">TRILHA DE BIOLOGIA</small><h1 id="study-board-title">Trilha de atividades</h1></div>
@@ -1865,6 +1936,8 @@
       </div>
     </div>
   </section>
+
+  <section id="screen-enem" class="screen"></section>
 
   <!-- MODAL: CONTEÚDO COM MENTOR -->
   <div class="modal-overlay" id="lesson-modal">
@@ -1957,7 +2030,7 @@
         <button class="close-btn" onclick="document.getElementById('info-modal').classList.remove('open')">✕</button>
       </div>
       <p style="color: var(--navy-soft); line-height: 1.6; margin-bottom: 16px;">
-        A Ágora transforma sua preparação para o <strong>ENEM</strong> (todas as áreas, exceto Redação) em um tabuleiro interativo:
+        A Ágora transforma sua preparação para o <strong>ENEM</strong> em um tabuleiro interativo:
       </p>
       <div style="display:flex; flex-direction:column; gap:12px; font-size:0.94rem;">
         <div style="background:var(--bg-cream); padding:14px; border-radius:16px;"><strong>1. Defina seu ritmo:</strong> Escolha meta diária e dias de estudo para gerar sua ofensiva.</div>
@@ -1965,7 +2038,7 @@
         <div style="background:var(--bg-cream); padding:14px; border-radius:16px;"><strong>3. Mentores filósofos:</strong> Cada matéria tem um mentor explicando o conteúdo de forma leve.</div>
       </div>
       <div style="margin-top:20px; text-align:right;">
-        <button class="btn btn-primary btn-sm" onclick="document.getElementById('info-modal').classList.remove('open'); goToScreen('goal')">Começar agora →</button>
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('info-modal').classList.remove('open'); startRegistration()">Começar agora →</button>
       </div>
     </div>
   </div>
@@ -2038,7 +2111,7 @@
       linguagens: {
         title: "Linguagens e Códigos", short: "Linguagens", color: "#3B82F6",
         subtopics: ["Português", "Literatura", "Artes", "Interpretação"], mentorKey: "platao", mentorName: "Platão",
-        speech: "\"As palavras dão forma às ideias! Vamos dominar interpretação, literatura e artes (sem Redação).\"",
+        speech: "\"As palavras dão forma às ideias! Vamos explorar interpretação, literatura e artes.\"",
         nodes: [
           { title: "Funções da Linguagem", type: "lesson", intro: "Todo texto tem uma intenção comunicativa.", explain: "Referencial: informar | Conativa: convencer.", tip: "💡 Dica: Propagandas usam função conativa!", question: "'Beba água, cuide da saúde!' usa qual função?", options: ["Fática", "Conativa", "Metalinguística"], correct: 1 },
           { title: "Figuras de Linguagem", type: "lesson", intro: "Sentidos figurados em músicas e poemas.", explain: "Metáfora: comparação implícita | Hipérbole: exagero.", tip: "💡 Dica: 'Morrendo de sede' é hipérbole.", question: "'Aquele jogador é um leão' é:", options: ["Metáfora", "Eufemismo", "Onomatopeia"], correct: 0 },
@@ -2135,14 +2208,10 @@
         const data = await apiRequest("/api/tracks");
         state.dbTracks = data.tracks;
         state.dbTracksLoaded = true;
-        const status = document.getElementById("database-status");
-        if (status) status.textContent = "Conteúdo e progresso conectados ao PostgreSQL";
         renderSubjectFilters();
         renderSubjectCards();
         return true;
       } catch (error) {
-        const status = document.getElementById("database-status");
-        if (status) status.textContent = "Modo demonstração — dados locais neste navegador";
         state.dbTracks = null;
         state.dbTracksLoaded = true;
         return false;
@@ -2242,9 +2311,17 @@
       document.getElementById("avatar-days").innerHTML = getMentorAvatar("diogenes", 64);
       renderAvatarCreator();
       updateDaysSummary();
+      document.getElementById("screen-enem").appendChild(document.getElementById("hub-tab-enem"));
       if (state.loggedIn) {
-        await loadDatabaseTracks();
-        await openStudyTrack(state.currentTrackSlug || "biologia");
+        try {
+          await restoreDatabaseProfile();
+          await loadDatabaseTracks();
+          openHub("subjects");
+        } catch {
+          state.loggedIn = false;
+          state.apiUser = null;
+          saveProgress();
+        }
       }
     });
 
@@ -2352,6 +2429,8 @@
       updateNavbar();
       if (name === "days") updateDaysSummary();
       if (name === "hub") renderHub();
+      if (name === "subjects-public") renderPublicSubjects();
+      if (name === "enem") document.getElementById("hub-tab-enem").style.display = "block";
       if (name === "trail") renderTrailScreen();
       if (name === "avatar-setup") renderAvatarCreator();
     }
@@ -2364,8 +2443,9 @@
     function updateNavbar() {
       const nav = document.getElementById("nav-default");
       const inApp = document.getElementById("screen-hub").classList.contains("active") ||
-                    document.getElementById("screen-trail").classList.contains("active");
-      if (inApp || state.loggedIn) {
+                    document.getElementById("screen-trail").classList.contains("active") ||
+                    document.getElementById("screen-enem").classList.contains("active");
+      if (inApp) {
         nav.innerHTML = `
           ${themeToggleMarkup()}
           <button class="nav-hub-btn" onclick="openHub('subjects')">🏠 Hub do Aluno</button>
@@ -2377,7 +2457,6 @@
           ${themeToggleMarkup()}
           <button class="nav-link nav-hide-mobile" onclick="scrollToLanding('landing-subjects')">Disciplinas</button>
           <button class="nav-link nav-hide-mobile" onclick="scrollToLanding('landing-proposal')">Nossa proposta</button>
-          <button class="nav-hub-btn" onclick="openHub('subjects')">Hub do aluno</button>
           <button class="nav-cta" onclick="goToScreen('login')">Conta</button>
         `;
       }
@@ -2408,6 +2487,45 @@
       document.getElementById("info-modal").classList.add("open");
     }
 
+    function startRegistration() {
+      switchAuthMode("register");
+      goToScreen("login");
+    }
+
+    function startLogin() {
+      switchAuthMode("login");
+      goToScreen("login");
+    }
+
+    function showPublicSubjects() {
+      goToScreen("subjects-public");
+    }
+
+    function renderPublicSubjects() {
+      const descriptions = {
+        "Matemática":"Números, funções, geometria, estatística e resolução de problemas.",
+        "Biologia":"Vida, ecologia, células e processos que conectam os seres vivos.",
+        "Física":"Movimento, energia, eletricidade e fenômenos do cotidiano.",
+        "Química":"Matéria, transformações, substâncias e suas aplicações.",
+        "História":"Sociedades, acontecimentos e processos que formaram o mundo atual.",
+        "Geografia":"Território, paisagem, população, ambiente e relações globais.",
+        "Filosofia":"Ideias, argumentos e perguntas fundamentais sobre a vida em sociedade.",
+        "Sociologia":"Cultura, relações sociais, cidadania e organização da sociedade.",
+        "Português":"Leitura, interpretação, gramática e usos da língua.",
+        "Literatura & Artes":"Obras, movimentos artísticos e formas de expressão cultural.",
+        "Inglês / Espanhol":"Leitura e interpretação de textos em língua estrangeira."
+      };
+      document.getElementById("public-subjects-grid").innerHTML = SUBJECT_CATALOG.map(item => `
+        <article class="public-subject-card" style="--subject-color:${item.color};">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+            <span style="font-size:1.8rem;" aria-hidden="true">${item.icon}</span>
+            <div><span class="subject-card-area" style="background:${item.color};">${item.category}</span><h2>${escapeHTML(item.title)}</h2></div>
+          </div>
+          <p>${descriptions[item.title]}</p>
+          <p style="margin-top:12px;font-weight:700;">Mentor: ${escapeHTML(item.mentorName)}</p>
+        </article>`).join("");
+    }
+
     function switchAuthMode(mode) {
       state.authMode = mode;
       document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
@@ -2428,25 +2546,17 @@
           state.apiUser = data.user;
           state.loggedIn = true;
           state.name = data.user.display_name;
-          document.getElementById("setup-name-input").value = state.name;
-          goToScreen("goal");
+          await loadDatabaseTracks();
+          openHub("subjects");
         } else {
           await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
           await restoreDatabaseProfile();
           await loadDatabaseTracks();
-          await openStudyTrack(state.currentTrackSlug || "biologia");
+          openHub("subjects");
         }
       } catch (error) {
         setAuthFeedback(error.message);
       }
-    }
-
-    async function quickDemoLogin() {
-      state.apiUser = null;
-      state.loggedIn = true;
-      state.dbTracksLoaded = false;
-      await loadDatabaseTracks();
-      await openStudyTrack(state.currentTrackSlug || "biologia");
     }
 
     // =========================================================
@@ -2482,6 +2592,10 @@
     }
 
     async function finishOnboarding() {
+      if (!state.apiUser) {
+        startRegistration();
+        return;
+      }
       const inputVal = document.getElementById("setup-name-input").value.trim();
       if (inputVal) state.name = inputVal;
       state.loggedIn = true;
@@ -2491,7 +2605,7 @@
       }
       saveProgress();
       await loadDatabaseTracks();
-      await openStudyTrack(state.currentTrackSlug || "biologia");
+      openHub("subjects");
     }
 
     const AVATAR_GENDERS = [
@@ -2785,6 +2899,10 @@
     }
 
     function openHub(tab = "subjects") {
+      if (!state.loggedIn || !state.apiUser) {
+        goToScreen("login");
+        return;
+      }
       goToScreen("hub");
       switchHubTab(tab);
     }
@@ -2794,6 +2912,102 @@
       document.getElementById("hub-tab-profile").style.display = tab === "profile" ? "block" : "none";
       document.getElementById("tab-btn-subjects").classList.toggle("active", tab === "subjects");
       document.getElementById("tab-btn-profile").classList.toggle("active", tab === "profile");
+    }
+
+    function openEnemPractice() {
+      const panel = document.getElementById("hub-tab-enem");
+      panel.style.display = "block";
+      goToScreen("enem");
+      loadEnemFilters();
+      document.getElementById("enem-question-content").innerHTML = '<p style="color:var(--navy-soft);">Prepare uma questão para começar.</p>';
+      document.getElementById("enem-load-button").textContent = "Começar prática →";
+      document.getElementById("enem-load-button").hidden = false;
+      document.getElementById("enem-answer-button").hidden = true;
+    }
+
+    function closeEnemPractice() {
+      document.getElementById("hub-tab-enem").style.display = "none";
+      goToScreen("hub");
+    }
+
+    let currentEnemQuestion = null;
+    let selectedEnemAlternative = null;
+    let enemQuestionAnswered = false;
+    async function loadEnemFilters() {
+      const select = document.getElementById("enem-year-filter");
+      if (select.dataset.loaded) return;
+      try {
+        const { years } = await apiRequest("/api/enem/filters");
+        select.innerHTML = '<option value="">Todos os anos</option>' + years.map(year => `<option value="${year}">${year}</option>`).join("");
+        select.dataset.loaded = "true";
+      } catch (error) { document.getElementById("enem-question-content").innerHTML = `<p class="enem-feedback" style="background:#fff2f0;color:#9f2d28;">${escapeHTML(error.message)}</p>`; }
+    }
+
+    function formatEnemText(value) {
+      return String(value || "").split(/(!\[[^\]]*\]\(https:\/\/[^)]+\))/g).map(part => {
+        const image = part.match(/^!\[([^\]]*)\]\((https:\/\/[^)]+)\)$/);
+        if (image) return `<img src="${escapeHTML(image[2])}" alt="${escapeHTML(image[1])}" style="display:block;max-width:100%;height:auto;margin:16px auto;border-radius:14px;">`;
+        return escapeHTML(part).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
+      }).join("");
+    }
+
+    async function loadEnemQuestion() {
+      const button = document.getElementById("enem-load-button");
+      button.disabled = true;
+      button.hidden = false;
+      selectedEnemAlternative = null;
+      enemQuestionAnswered = false;
+      document.getElementById("enem-answer-button").disabled = true;
+      document.getElementById("enem-answer-button").hidden = true;
+      try {
+        const params = new URLSearchParams();
+        const area = document.getElementById("enem-area-filter").value;
+        const year = document.getElementById("enem-year-filter").value;
+        if (area) params.set("area", area);
+        if (year) params.set("year", year);
+        const { question } = await apiRequest(`/api/enem/questions/random?${params}`);
+        currentEnemQuestion = question;
+        document.getElementById("enem-question-content").innerHTML = `
+          <div class="enem-meta">${escapeHTML(question.area_name || "ENEM")} · ${question.exam_year} · Questão ${question.question_index}</div>
+          ${question.context ? `<div class="enem-context">${formatEnemText(question.context)}</div>` : ""}
+          ${(question.media || []).map(src => `<img src="${escapeHTML(src)}" alt="Imagem da questão" style="display:block;max-width:100%;height:auto;margin:16px auto;border-radius:14px;">`).join("")}
+          <div class="enem-statement">${formatEnemText(question.statement)}</div>
+          <div class="enem-alternatives">${question.alternatives.map(item => `<button class="enem-alternative" data-letter="${escapeHTML(item.letter)}" onclick="selectEnemAlternative(this)"><span class="enem-letter">${escapeHTML(item.letter)}</span><span>${formatEnemText(item.body)}</span></button>`).join("")}</div>
+          <div id="enem-feedback" class="enem-feedback" hidden></div>
+          <a class="enem-source" href="${escapeHTML(question.source_url)}" target="_blank" rel="noopener noreferrer">Ver fonte da questão ↗</a>`;
+        button.hidden = true;
+        document.getElementById("enem-answer-button").hidden = false;
+      } catch (error) {
+        button.hidden = false;
+        document.getElementById("enem-question-content").innerHTML = `<p class="enem-feedback" style="background:#fff2f0;color:#9f2d28;">${escapeHTML(error.message)}</p>`;
+      } finally { button.disabled = false; }
+    }
+
+    function selectEnemAlternative(button) {
+      if (enemQuestionAnswered) return;
+      selectedEnemAlternative = button.dataset.letter;
+      document.querySelectorAll(".enem-alternative").forEach(option => option.classList.toggle("selected", option === button));
+      document.getElementById("enem-answer-button").disabled = false;
+    }
+
+    async function answerEnemQuestion() {
+      if (!currentEnemQuestion || !selectedEnemAlternative || enemQuestionAnswered) return;
+      const result = await apiRequest(`/api/enem/questions/${currentEnemQuestion.id}/answer`, { method:"POST", body:JSON.stringify({ alternative:selectedEnemAlternative }) });
+      enemQuestionAnswered = true;
+      document.querySelectorAll(".enem-alternative").forEach(option => {
+        if (option.dataset.letter === result.correctAlternative) option.classList.add("correct");
+        else if (option.dataset.letter === selectedEnemAlternative) option.classList.add("incorrect");
+      });
+      const feedback = document.getElementById("enem-feedback");
+      feedback.hidden = false;
+      feedback.style.background = result.correct ? "#effaf1" : "#fff2f0";
+      feedback.style.color = result.correct ? "#216b37" : "#9f2d28";
+      feedback.textContent = result.correct ? "Resposta correta! Muito bem." : `A alternativa correta é ${result.correctAlternative}. Revise a questão e tente a próxima.`;
+      document.getElementById("enem-answer-button").disabled = true;
+      document.getElementById("enem-answer-button").hidden = true;
+      const nextButton = document.getElementById("enem-load-button");
+      nextButton.textContent = "Próxima questão →";
+      nextButton.hidden = false;
     }
 
     function renderHub() {
@@ -3050,10 +3264,20 @@
       renderSubjectCards();
     }
 
+    function enemTrackCardMarkup() {
+      return `<article class="hub-subject-card" style="--subject-color:#E58500;">
+        <div class="hub-subj-top" style="align-items:flex-start;"><span style="display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#FFF3E0;font-size:1.35rem;">📝</span><div style="flex:1;min-width:0;">
+          <span class="subject-card-area" style="background:#FFF3E0;color:#B35D00;">Prática ENEM</span><h3 style="font-size:1.08rem;line-height:1.25;margin:2px 0 4px;">Questões do ENEM</h3>
+          <small style="color:var(--navy-soft);font-weight:600;">Todas as áreas</small>
+        </div></div>
+        <div class="hub-subj-footer"><div style="font-size:.8rem;">Provas anteriores</div><button class="btn btn-primary btn-sm" style="background:#E58500;box-shadow:none;white-space:nowrap;border-radius:12px;" onclick="openEnemPractice()">Praticar →</button></div>
+      </article>`;
+    }
+
     function renderSubjectCards() {
       if (state.dbTracks) {
         const visibleTracks = state.dbTracks.filter(track => activeSubjectFilter === "Todas" || databaseCategory(track.area_slug) === activeSubjectFilter);
-        document.getElementById("hub-subjects-grid").innerHTML = visibleTracks.map(track => {
+        document.getElementById("hub-subjects-grid").innerHTML = enemTrackCardMarkup() + visibleTracks.map(track => {
           const category = databaseCategory(track.area_slug);
           const color = /^#[0-9A-Fa-f]{6}$/.test(track.accent_color) ? track.accent_color : "#84A92C";
           const isBiology = track.slug === "biologia" && Number(track.module_count) > 0;
@@ -3062,60 +3286,56 @@
           const pct = total ? Math.round(done / total * 100) : 0;
           const lesson = track.next_lesson_title || "Conteúdo em preparação";
           const mentorName = trackMentorName(track);
-          const mentorKey = mentorSlug(mentorName);
           const icon = areaIcon(track.area_slug);
-          return `<article class="hub-subject-card" style="--subject-color:${color};background:linear-gradient(180deg,${color}0D,white 46%);">
+          return `<article class="hub-subject-card" style="--subject-color:${color};">
             <div>
-              <div class="hub-subj-top">
-                <div style="position:relative;min-width:78px;text-align:center;">${getMentorAvatar(mentorKey,64)}<span style="position:absolute;right:0;bottom:0;font-size:1.2rem;">${icon}</span></div>
+              <div class="hub-subj-top" style="align-items:flex-start;">
+                <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:color-mix(in srgb,${color} 12%,white);font-size:1.35rem;">${icon}</span>
                 <div style="flex:1;min-width:0;">
-                  <span class="subject-card-area" style="background:${color};">${icon} ${category}</span>
-                  <h3 style="font-size:1.12rem;line-height:1.2;">${escapeHTML(track.name)}</h3>
-                  <small style="color:var(--navy-soft);font-weight:600;">Mentor: ${escapeHTML(mentorName)}</small>
+                  <span class="subject-card-area" style="background:color-mix(in srgb,${color} 12%,white);color:${color};">${category}</span>
+                  <h3 style="font-size:1.08rem;line-height:1.25;margin:2px 0 4px;">${escapeHTML(track.name)}</h3>
+                  <small style="color:var(--navy-soft);font-weight:600;">${escapeHTML(mentorName)}</small>
                 </div>
               </div>
-              <div style="margin-top:18px;">
-                <div class="subject-progress-row"><span>${isBiology ? "Módulos concluídos" : "Progresso na Espiral"}</span><span style="color:${color};">${done} / ${total} (${pct}%)</span></div>
-                <div class="mini-bar-track" style="margin:7px 0 0;"><div class="mini-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+              <div style="margin-top:16px;">
+                <div class="subject-progress-row"><span>Progresso</span><span style="color:${color};">${pct}%</span></div>
+                <div class="mini-bar-track" style="height:7px;margin:7px 0 0;"><div class="mini-bar-fill" style="width:${pct}%;background:${color};"></div></div>
               </div>
             </div>
             <div class="hub-subj-footer">
-              <div style="font-size:.84rem;min-width:0;"><span class="subject-next-label">${isBiology ? "Primeiro módulo:" : "Próxima aula:"}</span><strong>${escapeHTML(lesson)}</strong></div>
-              <button class="btn btn-primary btn-sm" style="background:${color};box-shadow:0 4px 0 ${color}99;white-space:nowrap;" onclick="openStudyTrack('${track.slug}')">${total ? (done >= total ? "Revisar trilha →" : done ? "Continuar trilha →" : "Abrir trilha →") : "Ver trilha →"}</button>
+              <div style="font-size:.8rem;min-width:0;line-height:1.4;"><span class="subject-next-label">Próximo passo</span><strong>${escapeHTML(lesson)}</strong></div>
+              <button class="btn btn-primary btn-sm" style="background:${color};box-shadow:none;white-space:nowrap;border-radius:12px;" onclick="openStudyTrack('${track.slug}')">${done ? "Continuar →" : "Começar →"}</button>
             </div>
           </article>`;
         }).join("");
         return;
       }
       const visible = activeSubjectFilter === "Todas" ? SUBJECT_CATALOG : SUBJECT_CATALOG.filter(item => item.category === activeSubjectFilter);
-      document.getElementById("hub-subjects-grid").innerHTML = visible.map(item => {
+      document.getElementById("hub-subjects-grid").innerHTML = enemTrackCardMarkup() + visible.map(item => {
         const localSlug = item.title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
         const subj = SUBJECTS[item.area];
         const done = state.unlockedIndex[item.area];
         const total = subj.nodes.length;
         const pct = Math.round(done / total * 100);
         const nextTitle = done < total ? subj.nodes[done].title : "Trilha concluída";
-        return `<article class="hub-subject-card" style="--subject-color:${item.color};background:linear-gradient(180deg,${item.color}0D,white 46%);">
+        return `<article class="hub-subject-card" style="--subject-color:${item.color};">
           <div>
-            <div class="hub-subj-top">
-              <div style="position:relative;min-width:78px;text-align:center;">
-                ${getMentorAvatar(item.mentorKey, 64)}
-                <span style="position:absolute;right:0;bottom:0;font-size:1.2rem;">${item.icon}</span>
-              </div>
+            <div class="hub-subj-top" style="align-items:flex-start;">
+              <span aria-hidden="true" style="display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:color-mix(in srgb,${item.color} 12%,white);font-size:1.35rem;">${item.icon}</span>
               <div style="flex:1;min-width:0;">
-                <span class="subject-card-area" style="background:${item.color};">${item.icon} ${item.category}</span>
-                <h3 style="font-size:1.12rem;line-height:1.2;">${item.title}</h3>
-                <small style="color:var(--navy-soft);font-weight:600;">Mentor: ${item.mentorName}</small>
+                <span class="subject-card-area" style="background:color-mix(in srgb,${item.color} 12%,white);color:${item.color};">${item.category}</span>
+                <h3 style="font-size:1.08rem;line-height:1.25;margin:2px 0 4px;">${item.title}</h3>
+                <small style="color:var(--navy-soft);font-weight:600;">${item.mentorName}</small>
               </div>
             </div>
-            <div style="margin-top:18px;">
-              <div class="subject-progress-row"><span>Progresso na Espiral</span><span style="color:${item.color};">${done} / ${total} (${pct}%)</span></div>
-              <div class="mini-bar-track" style="margin:7px 0 0;"><div class="mini-bar-fill" style="width:${pct}%;background:${item.color};"></div></div>
+            <div style="margin-top:16px;">
+              <div class="subject-progress-row"><span>Progresso</span><span style="color:${item.color};">${pct}%</span></div>
+              <div class="mini-bar-track" style="height:7px;margin:7px 0 0;"><div class="mini-bar-fill" style="width:${pct}%;background:${item.color};"></div></div>
             </div>
           </div>
           <div class="hub-subj-footer">
-            <div style="font-size:.84rem;min-width:0;"><span class="subject-next-label">Próxima aula:</span><strong>${nextTitle}</strong></div>
-            <button class="btn btn-primary btn-sm" style="background:${item.color};box-shadow:0 4px 0 ${item.color}99;white-space:nowrap;" onclick="openStudyTrack('${localSlug}')">${done === 0 ? "Abrir trilha" : done >= total ? "Revisar trilha" : "Continuar trilha"} →</button>
+            <div style="font-size:.8rem;min-width:0;line-height:1.4;"><span class="subject-next-label">Próximo passo</span><strong>${escapeHTML(nextTitle)}</strong></div>
+            <button class="btn btn-primary btn-sm" style="background:${item.color};box-shadow:none;white-space:nowrap;border-radius:12px;" onclick="openStudyTrack('${localSlug}')">${done ? "Continuar →" : "Começar →"}</button>
           </div>
         </article>`;
       }).join("");

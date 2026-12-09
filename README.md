@@ -4,11 +4,11 @@ Protótipo de plataforma educacional para revisão de filosofia e preparação p
 
 ## Executar a plataforma
 
-A plataforma agora usa um servidor local para servir a página e conversar com PostgreSQL. Não abra `index.html` diretamente; execute `npm install`, depois `npm run db:setup` (uma vez) e `npm start`, e acesse `http://localhost:3000`. O setup cria uma instância local própria na porta 5433, importa os dois arquivos SQL e gera credenciais locais em `.env`.
+A plataforma usa um servidor local e PostgreSQL. Instale PostgreSQL (no Windows, a pasta `bin` da instalação padrão é detectada automaticamente; para outra localização, defina `PG_BIN`), execute `npm install`, depois `npm run db:setup` uma vez e `npm start`. Acesse `http://localhost:3000`. O setup cria uma instância local própria na porta 5434, importa os arquivos SQL de `db/` e gera credenciais locais em `.env`. Os dados do banco ficam na pasta local de dados do usuário, fora do OneDrive.
 
 ## Conectar o PostgreSQL
 
-Os arquivos recebidos estão em `db/001-enem-questoes.sql` e `db/002-agora-conteudos-usuarios.sql`. `npm run db:setup` prepara o banco local do projeto e configura automaticamente `DATABASE_URL` e `SESSION_SECRET`. Para usar outro PostgreSQL, copie `.env.example` para `.env` e substitua os valores pelas credenciais correspondentes.
+Os arquivos de esquema e conteúdo ficam em `db/`. `npm run db:setup` prepara o banco local e configura automaticamente `DATABASE_URL` e `SESSION_SECRET`. Para usar outro PostgreSQL, copie `.env.example` para `.env` e substitua os valores pelas credenciais correspondentes.
 
 Com as variáveis preenchidas no terminal, aplique os arquivos nesta ordem:
 

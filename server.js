@@ -117,6 +117,47 @@ async function handleApi(req, res, url) {
 
   if (!requireDatabase(res)) return;
 
+  if (url.pathname === '/api/enem/filters' && req.method === 'GET') {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const result = await pool.query('SELECT exam_year FROM enem_questions GROUP BY exam_year ORDER BY exam_year DESC');
+    return send(res, 200, { years: result.rows.map(row => row.exam_year) });
+  }
+
+  if (url.pathname === '/api/enem/questions/random' && req.method === 'GET') {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const area = url.searchParams.get('area') || '';
+    const year = Number(url.searchParams.get('year') || 0);
+    if (area && !/^[a-z-]{2,40}$/.test(area)) return send(res, 400, { error: 'Área inválida.' });
+    if (year && (!Number.isInteger(year) || year < 1998 || year > 2100)) return send(res, 400, { error: 'Ano inválido.' });
+    const result = await pool.query(
+      `SELECT q.id, q.exam_year, q.question_index, q.area_slug, a.name AS area_name,
+              q.title, q.context, q.statement, q.media, q.source_url,
+              COALESCE(json_agg(json_build_object('letter', alt.letter, 'body', alt.body, 'media', alt.media) ORDER BY alt.letter)
+                FILTER (WHERE alt.letter IS NOT NULL), '[]'::json) AS alternatives
+       FROM enem_questions q
+       LEFT JOIN enem_areas a ON a.slug=q.area_slug
+       LEFT JOIN enem_alternatives alt ON alt.question_id=q.id
+       WHERE ($1 = '' OR q.area_slug=$1) AND ($2 = 0 OR q.exam_year=$2)
+       GROUP BY q.id, a.name
+       ORDER BY random() LIMIT 1`, [area, year]
+    );
+    if (!result.rowCount) return send(res, 404, { error: 'Não encontramos questões para esses filtros.' });
+    return send(res, 200, { question: result.rows[0] });
+  }
+
+  const enemAnswerMatch = url.pathname.match(/^\/api\/enem\/questions\/(\d+)\/answer$/);
+  if (enemAnswerMatch && req.method === 'POST') {
+    const user = await requireUser(req, res);
+    if (!user) return;
+    const { alternative } = await bodyJson(req);
+    if (typeof alternative !== 'string' || !/^[A-E]$/.test(alternative)) return send(res, 400, { error: 'Selecione uma alternativa válida.' });
+    const result = await pool.query('SELECT correct_alternative, source_url FROM enem_questions WHERE id=$1', [enemAnswerMatch[1]]);
+    if (!result.rowCount) return send(res, 404, { error: 'Questão não encontrada.' });
+    return send(res, 200, { correct: alternative === result.rows[0].correct_alternative?.trim(), correctAlternative: result.rows[0].correct_alternative?.trim(), sourceUrl: result.rows[0].source_url });
+  }
+
   if ((url.pathname === '/api/auth/register' || url.pathname === '/api/auth/login') && (!sessionSecret || sessionSecret.length < 32)) {
     return send(res, 503, { error: 'Configure SESSION_SECRET com uma chave aleatória de pelo menos 32 caracteres.' });
   }
