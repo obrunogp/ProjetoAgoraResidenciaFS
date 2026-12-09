@@ -1066,6 +1066,35 @@
       gap: clamp(12px, 2vh, 24px);
     }
 
+    .modal-overlay.review-mode { padding:0; background:#f4f2ec; backdrop-filter:none; }
+    .review-mode .lesson-modal {
+      width:100%; max-width:none; height:100vh; height:100dvh; max-height:none; overflow:hidden;
+      display:grid; grid-template-rows:auto auto minmax(0,1fr) auto;
+      gap:clamp(12px,2vh,24px); padding:clamp(20px,3vh,36px) clamp(20px,6vw,96px) clamp(18px,3vh,36px);
+      border-radius:0; background:#f4f2ec; box-shadow:none;
+    }
+    .review-mode .modal-top, .review-mode #lesson-title, .review-mode .lesson-actions { width:min(100%,1120px); margin-left:auto; margin-right:auto; }
+    .review-mode .modal-top { margin-bottom:0; gap:clamp(12px,2vw,24px); }
+    .review-mode .close-btn { flex:0 0 52px; width:52px; height:52px; border-radius:16px; border-color:#e5e2d9; background:#fffdf8; color:#61777a; font-size:1.35rem; }
+    .review-mode .progress-track { height:14px; background:#e3e8e4; }
+    .review-mode .progress-fill { background:#319b96!important; }
+    .review-mode .step-label { white-space:nowrap; color:#247b77; font-size:1rem; font-weight:900; }
+    .review-mode #lesson-title { margin-bottom:0!important; color:#247b77; font-size:1rem!important; font-weight:900; }
+    .review-mode #lesson-intro-stage { width:min(100%,1120px); margin:0 auto; align-self:stretch; overflow-y:auto; overscroll-behavior:contain; padding:clamp(20px,4vh,42px) clamp(4px,3vw,32px); background:#fffdf8; border:2px solid #e7e6df; border-radius:28px; box-shadow:0 8px 0 #e8e5dc,0 18px 42px rgba(38,59,67,.08); }
+    .review-mode .mentor-explain-box { display:none; }
+    .review-mode .lesson-review-summary { margin-bottom:0; padding:clamp(18px,2.3vw,28px); }
+    .review-mode .review-summary-part-progress { display:flex; gap:6px; margin:0 0 18px; }
+    .review-mode .review-summary-part-progress span { height:7px; flex:1; border-radius:999px; background:#dfe8e3; }
+    .review-mode .review-summary-part-progress span.active { background:#319b96; }
+    .review-mode .review-summary-sections { display:block; }
+    .review-mode .review-summary-section { padding:clamp(22px,4vw,42px); border-radius:22px; }
+    .review-mode .review-summary-section h3 { margin-bottom:16px; font-size:clamp(1.35rem,2.4vw,2rem); }
+    .review-mode .review-summary-section p { font-size:clamp(1rem,1.65vw,1.35rem); line-height:1.7; }
+    .review-mode .review-summary-takeaway { margin-top:20px; padding:16px 18px; border-radius:15px; background:#fff4c7; color:#745500; font-size:clamp(.95rem,1.4vw,1.1rem); font-weight:800; line-height:1.5; }
+    .review-mode .lesson-actions { margin-top:0; gap:14px; }
+    .review-mode .lesson-actions .btn { min-height:64px; border-radius:20px; font-size:1.15rem; }
+    .review-mode .lesson-actions .btn-primary { background:#319b96; border-color:#319b96; box-shadow:0 4px 0 #247b77; }
+
     .challenge-mode .modal-top,
     .challenge-mode #lesson-title,
     .challenge-mode .lesson-actions { width: min(100%, 1120px); margin-left: auto; margin-right: auto; }
@@ -1134,6 +1163,19 @@
     .lesson-content-heading { display:flex; align-items:center; gap:8px; margin-bottom:8px; color:#76523C; font-weight:800; }
     .lesson-stage[hidden] { display: none !important; }
     .lesson-content-card { background: #F8FAFC; border: 2px solid #E2E8F0; border-radius: 20px; padding: 18px; margin-bottom: 18px; line-height: 1.6; }
+    .lesson-review-summary { margin-bottom:18px; padding:18px; border:2px solid #d8ebe5; border-radius:22px; background:linear-gradient(145deg,#f1faf6,#fffdf8); color:var(--navy); }
+    .lesson-review-summary[hidden] { display:none!important; }
+    .review-summary-eyebrow { margin:0 0 8px; color:#25857e; font-size:.72rem; font-weight:900; letter-spacing:.12em; }
+    .review-summary-intro { margin:0 0 14px; color:var(--navy-soft); font-size:.9rem; line-height:1.5; }
+    .review-summary-sections { display:grid; gap:9px; }
+    .review-summary-section { padding:12px 13px; border:1px solid #e2e8e3; border-radius:15px; background:#fff; }
+    .review-summary-section h3 { margin:0 0 5px; color:#247b77; font-size:.9rem; }
+    .review-summary-section p { margin:0; color:var(--navy-soft); font-size:.82rem; line-height:1.48; }
+    .review-summary-distinctions { display:grid; gap:7px; margin-top:12px; }
+    .review-summary-distinction { display:grid; grid-template-columns:minmax(92px,.38fr) 1fr; gap:8px; align-items:start; font-size:.78rem; line-height:1.4; }
+    .review-summary-distinction strong { color:#986f0d; }
+    .review-summary-distinction span { color:var(--navy-soft); }
+    .review-summary-reminder { margin:13px 0 0; padding:11px 13px; border-radius:13px; background:#fff4c7; color:#745500; font-size:.8rem; font-weight:700; line-height:1.45; }
     .quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .quiz-counter { color: var(--navy-soft); font-size: .88rem; font-weight: 800; margin: -2px 0 10px; }
     .quiz-phase-label { color:#247b77; font-size:.82rem; font-weight:900; letter-spacing:.09em; text-transform:uppercase; margin:0 0 8px; }
@@ -1174,6 +1216,18 @@
       .module-picker-header h2 { font-size:1.4rem; }
     }
     @media (max-width: 640px) {
+      .review-mode .lesson-modal { padding:14px 18px 18px; gap:14px; }
+      .review-mode .modal-top { gap:10px; }
+      .review-mode .close-btn { flex-basis:44px; width:44px; height:44px; }
+      .review-mode .step-label { font-size:.8rem; }
+      .review-mode #lesson-title { font-size:.88rem!important; }
+      .review-mode #lesson-intro-stage { padding:16px 12px; border-radius:22px; }
+      .review-mode .mentor-explain-box { padding:14px; gap:12px; }
+      .review-mode .review-summary-section { padding:20px; }
+      .review-mode .review-summary-section h3 { margin-bottom:10px; }
+      .review-mode .review-summary-section p { font-size:1rem; line-height:1.55; }
+      .review-mode .review-summary-takeaway { padding:13px; }
+      .review-mode .lesson-actions .btn { min-height:54px; padding:10px; border-radius:16px; font-size:.95rem; }
       .challenge-mode .lesson-modal { padding: 14px 18px 18px; gap: 14px; }
       .challenge-mode .modal-top { gap: 10px; }
       .challenge-mode .close-btn { flex-basis: 44px; width: 44px; height: 44px; }
@@ -1225,6 +1279,7 @@
     html[data-theme="dark"] .avatar-controls-card,
     html[data-theme="dark"] .mentor-explain-box,
     html[data-theme="dark"] .lesson-content-card,
+    html[data-theme="dark"] .lesson-review-summary,
     html[data-theme="dark"] .option-card,
     html[data-theme="dark"] .subject-filter,
     html[data-theme="dark"] .quiz-option,
@@ -1233,6 +1288,8 @@
       background-color:var(--bg-card) !important; color:var(--navy); border-color:var(--border-warm) !important;
     }
     html[data-theme="dark"] .avatar-preview-card { background:linear-gradient(180deg,#202E3B,#1B2733) !important; }
+    html[data-theme="dark"] .review-summary-section { background:var(--bg-card); border-color:var(--border-warm); }
+    html[data-theme="dark"] .review-summary-reminder { background:#403919; color:#f7df81; }
     html[data-theme="dark"] .login-left { background:#18252F !important; }
     html[data-theme="dark"] .hub-subject-card { background-image:linear-gradient(180deg,rgba(255,255,255,.035),var(--bg-card)) !important; }
     html[data-theme="dark"] .hub-header-banner { background:linear-gradient(120deg,#263D4E,#172735) !important; }
@@ -1242,7 +1299,10 @@
     html[data-theme="dark"] .avatar-option:not(.selected) { background:#202E3B !important; color:var(--navy-soft) !important; border-color:var(--border-warm) !important; }
     html[data-theme="dark"] .modal-overlay { background:rgba(2,8,14,.82); }
     html[data-theme="dark"] .module-picker-card { background:linear-gradient(145deg,#202E3B,#1B2733 78%) !important; }
-    html[data-theme="dark"] .modal-overlay.challenge-mode { background:var(--bg-cream); }
+    html[data-theme="dark"] .modal-overlay.challenge-mode,
+    html[data-theme="dark"] .modal-overlay.review-mode { background:var(--bg-cream); }
+    html[data-theme="dark"] .review-mode #lesson-intro-stage { background:#18232d; border-color:#344351; box-shadow:0 8px 0 #101923,0 18px 42px rgba(0,0,0,.22); }
+    html[data-theme="dark"] .review-mode .close-btn { background:#1B2733; border-color:#344351; color:#d3e1e4; }
     html[data-theme="dark"] .challenge-mode #lesson-challenge-stage { background:#18232d; border-color:#344351; box-shadow:0 8px 0 #101923,0 18px 42px rgba(0,0,0,.22); }
     html[data-theme="dark"] .challenge-mode #lesson-phase-complete-stage { background:#18232d; border-color:#344351; box-shadow:0 8px 0 #101923,0 18px 42px rgba(0,0,0,.22); }
     html[data-theme="dark"] .phase-complete-title { color:#F2F5F8; }
@@ -1339,11 +1399,11 @@
     .landing-center { text-align:center; background:var(--bg-card); padding:82px 0 88px; }
     .landing-center-title { color:#34536A; font-size:clamp(3rem,5vw,5rem); }
     .landing-center > p { color:#34536A; font-size:clamp(1.1rem,1.55vw,1.45rem); margin:18px 0 0; }
-    .feature-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,5vw,96px); margin-top:88px; }
-    .feature-card { aspect-ratio:1.23 / 1; padding:20px 18px 16px; border-radius:15px; background:var(--bg-cream); box-shadow:0 16px 28px rgba(20,32,38,.23); text-align:center; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
-    .feature-card h3 { font:600 clamp(2rem,3.1vw,3.5rem)/1.05 'Fredoka','Plus Jakarta Sans',sans-serif; color:#244D63; white-space:nowrap; }
-    .feature-art { flex:1; min-height:0; width:100%; display:grid; place-items:center; color:var(--coral); }
-    .feature-art img { width:auto; height:auto; max-width:76%; max-height:100%; object-fit:contain; }
+    .feature-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,4vw,56px); width:min(100%,1120px); margin:64px auto 0; }
+    .feature-card { aspect-ratio:1.23 / 1; padding:18px 16px 14px; border-radius:15px; background:var(--bg-cream); box-shadow:0 16px 28px rgba(20,32,38,.23); text-align:center; display:flex; flex-direction:column; align-items:center; overflow:hidden; }
+    .feature-card h3 { font:600 clamp(1.7rem,2.5vw,2.45rem)/1.05 'Fredoka','Plus Jakarta Sans',sans-serif; color:#244D63; white-space:nowrap; }
+    .feature-art { flex:1; min-height:0; width:100%; display:grid; place-items:center; color:var(--coral); padding-top:10px; }
+    .feature-art img { width:auto; height:auto; max-width:76%; max-height:92%; object-fit:contain; }
     .feature-art .study-road { display:block;width:96%;height:auto;max-height:100%; }
     .why-row { display:grid; grid-template-columns:1.1fr 1.9fr; gap:36px; align-items:center; }
     .why-points { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
@@ -1403,7 +1463,7 @@
       .landing-orbit-item:nth-child(4) { width:88px;height:88px;left:20%; }
       .landing-orbit-item:nth-child(5) { width:78px;height:78px;right:18%; }
       .feature-cards { grid-template-columns:1fr; gap:16px; }
-      .feature-card { min-height:190px; }
+      .feature-card { min-height:190px; aspect-ratio:1.5 / 1; }
       .why-points { grid-template-columns:1fr; }
       .streak-card { padding:20px 14px; }
       .streak-day i { width:30px;height:30px; }
@@ -1959,7 +2019,9 @@
           </div>
         </div>
 
-        <div class="lesson-content-card">
+        <section class="lesson-review-summary" id="lesson-review-summary" hidden aria-label="Resumo para revisar"></section>
+
+        <div class="lesson-content-card" id="lesson-explanation-card">
           <div class="lesson-content-heading"><img src="./assets/icons/book.svg" alt=""><span>Ideia-chave</span></div>
           <div id="lesson-explanation"></div>
           <div class="lesson-tip" id="lesson-tip"></div>
@@ -1984,7 +2046,8 @@
       </section>
 
       <div class="lesson-actions">
-        <button class="btn btn-primary" id="btn-start-lesson" onclick="startLessonChallenge()"><img class="button-icon" src="./assets/icons/start.svg" alt=""> Vamos lá →</button>
+        <button class="btn btn-secondary" id="btn-review-previous" onclick="moveReviewSection(-1)" hidden>← Voltar</button>
+        <button class="btn btn-primary" id="btn-start-lesson" onclick="handleLessonPrimaryAction()"><img class="button-icon" src="./assets/icons/start.svg" alt=""> Vamos lá →</button>
         <button class="btn btn-primary" id="btn-verify-answer" onclick="verifyQuizAnswer()" disabled hidden>Verificar</button>
         <button class="btn btn-secondary" id="btn-retry-quiz" onclick="retryQuiz()" hidden>Escolher outra resposta</button>
         <button class="btn btn-primary" id="btn-next-db-question" onclick="advanceDbExercise()" hidden>Próxima questão →</button>
@@ -3085,6 +3148,48 @@
       return escapeHTML(value).split(/\n\s*\n/).map(paragraph => `<p>${paragraph.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>")}</p>`).join("");
     }
 
+    function renderLessonReviewSummary(summary) {
+      const sections = Array.isArray(summary?.sections) ? summary.sections : [];
+      if (!sections.length) return "";
+      const index = Math.max(0, Math.min(Number(state.dbReviewPartIndex || 0), sections.length - 1));
+      const section = sections[index];
+      return `<p class="review-summary-eyebrow">${escapeHTML(summary.eyebrow || "GUIA DE REVISÃO")}</p>
+        <p class="review-summary-intro">${escapeHTML(summary.intro || "")}</p>
+        <div class="review-summary-part-progress" role="img" aria-label="Parte ${index + 1} de ${sections.length}">${sections.map((_, partIndex) => `<span class="${partIndex <= index ? "active" : ""}"></span>`).join("")}</div>
+        <div class="review-summary-sections"><article class="review-summary-section"><h3>${index + 1}. ${escapeHTML(section.title)}</h3><p>${escapeHTML(section.text)}</p>${section.takeaway ? `<div class="review-summary-takeaway">Ponto-chave: ${escapeHTML(section.takeaway)}</div>` : ""}</article></div>
+        ${summary.reminder && index === sections.length - 1 ? `<p class="review-summary-reminder">${escapeHTML(summary.reminder)}</p>` : ""}`;
+    }
+
+    function updateReviewSection() {
+      const summary = state.dbLesson?.reviewSummary;
+      const sections = Array.isArray(summary?.sections) ? summary.sections : [];
+      if (!sections.length) return;
+      const index = Math.max(0, Math.min(Number(state.dbReviewPartIndex || 0), sections.length - 1));
+      state.dbReviewPartIndex = index;
+      document.getElementById("lesson-review-summary").innerHTML = renderLessonReviewSummary(summary);
+      document.getElementById("lesson-progress").style.width = `${Math.round(((index + 1) / sections.length) * 100)}%`;
+      document.getElementById("btn-review-previous").hidden = index === 0;
+      document.getElementById("btn-start-lesson").textContent = index === sections.length - 1 ? "Começar questões →" : "Próxima parte →";
+    }
+
+    function moveReviewSection(direction) {
+      const sections = state.dbLesson?.reviewSummary?.sections;
+      if (!Array.isArray(sections) || !sections.length) return;
+      state.dbReviewPartIndex = Math.max(0, Math.min(sections.length - 1, Number(state.dbReviewPartIndex || 0) + direction));
+      updateReviewSection();
+      document.getElementById("lesson-intro-stage").scrollTop = 0;
+    }
+
+    function handleLessonPrimaryAction() {
+      const modal = document.getElementById("lesson-modal");
+      const sections = state.dbLesson?.reviewSummary?.sections;
+      if (modal.classList.contains("review-mode") && Array.isArray(sections) && Number(state.dbReviewPartIndex || 0) < sections.length - 1) {
+        moveReviewSection(1);
+        return;
+      }
+      startLessonChallenge();
+    }
+
     async function openDatabaseTrack(slug, moduleSlug = null, lessonSlug = null, startMode = "review") {
       try {
         const { track, modules = [], lessons = [] } = await apiRequest(`/api/tracks/${encodeURIComponent(slug)}`);
@@ -3120,6 +3225,12 @@
         document.getElementById("modal-mentor-name").textContent = `${trackMentor} explica:`;
         document.getElementById("modal-mentor-intro").textContent = lesson.summary;
         document.getElementById("lesson-explanation").innerHTML = databaseMarkdown(lesson.explanation);
+        const reviewSummary = document.getElementById("lesson-review-summary");
+        const useReviewSummary = startMode === "review" && lesson.slug === "biologia-origem-da-vida-introducao" && Array.isArray(lesson.reviewSummary?.sections) && lesson.reviewSummary.sections.length > 0;
+        state.dbReviewPartIndex = 0;
+        reviewSummary.innerHTML = useReviewSummary ? renderLessonReviewSummary(lesson.reviewSummary) : "";
+        reviewSummary.hidden = !useReviewSummary;
+        document.getElementById("lesson-explanation-card").hidden = useReviewSummary;
         const reviewNotice = lesson.exercises.some(exercise => exercise.editorialStatus === "draft") ? "Questões em revisão editorial. " : "";
         document.getElementById("lesson-tip").innerHTML = `<img src="./assets/icons/bulb.svg" alt=""><span>${reviewNotice}${escapeHTML((lesson.objectives || []).join(" • "))}</span>`;
         renderDbExercise();
@@ -3128,6 +3239,8 @@
         document.getElementById("lesson-phase-complete-stage").hidden = true;
         document.getElementById("quiz-feedback").style.display = "none";
         document.getElementById("btn-start-lesson").hidden = false;
+        document.getElementById("btn-review-previous").hidden = true;
+        document.getElementById("btn-start-lesson").innerHTML = useReviewSummary ? "Próxima parte →" : '<img class="button-icon" src="./assets/icons/start.svg" alt=""> Vamos lá →';
         document.getElementById("btn-verify-answer").hidden = true;
         document.getElementById("btn-verify-answer").disabled = true;
         document.getElementById("btn-retry-quiz").hidden = true;
@@ -3135,7 +3248,8 @@
         document.getElementById("btn-continue-after-phase").hidden = true;
         document.getElementById("btn-complete-lesson").style.display = "none";
         document.getElementById("lesson-progress").style.width = "20%";
-        document.getElementById("lesson-modal").classList.remove("challenge-mode");
+        document.getElementById("lesson-modal").classList.remove("challenge-mode", "review-mode");
+        if (useReviewSummary) document.getElementById("lesson-modal").classList.add("review-mode");
         document.getElementById("lesson-modal").classList.add("open");
         if (startMode === "practice") startLessonChallenge();
       } catch (error) {
@@ -3717,15 +3831,17 @@
       document.getElementById("lesson-modal").classList.add("open");
     }
 
-    function closeLesson() { document.getElementById("lesson-modal").classList.remove("open", "challenge-mode"); }
+    function closeLesson() { document.getElementById("lesson-modal").classList.remove("open", "challenge-mode", "review-mode"); }
 
     function startLessonChallenge() {
       state.dbAnswerStartedAt = performance.now();
+      document.getElementById("lesson-modal").classList.remove("review-mode");
       document.getElementById("lesson-modal").classList.add("challenge-mode");
       document.getElementById("lesson-intro-stage").hidden = true;
       document.getElementById("lesson-challenge-stage").hidden = false;
       document.getElementById("lesson-phase-complete-stage").hidden = true;
       document.getElementById("btn-start-lesson").hidden = true;
+      document.getElementById("btn-review-previous").hidden = true;
       document.getElementById("btn-verify-answer").hidden = false;
       document.getElementById("lesson-progress").style.width = state.dbLesson
         ? `${Math.round(((state.dbExerciseIndex + 1) / state.dbLesson.exercises.length) * 100)}%`

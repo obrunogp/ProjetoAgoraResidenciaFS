@@ -267,7 +267,7 @@ async function handleApi(req, res, url) {
     const userId = readSession(req);
     const result = await pool.query(
       `SELECT t.slug, t.name, t.area_slug, t.mentor_name, t.accent_color, m.slug AS module_slug, l.id AS lesson_id, l.slug AS lesson_slug,
-              l.sequence_no, l.title AS lesson_title, l.summary, l.explanation_md, l.objectives, l.estimated_minutes,
+              l.sequence_no, l.title AS lesson_title, l.summary, l.explanation_md, l.review_summary, l.objectives, l.estimated_minutes,
               e.slug AS exercise_slug, e.position AS exercise_position, e.interaction_type, e.prompt,
               e.alternatives, e.interaction_data, e.feedback, e.editorial_status
        FROM agora_subject_tracks t
@@ -284,7 +284,7 @@ async function handleApi(req, res, url) {
       if (!row.lesson_slug) continue;
       if (!lessonsById.has(row.lesson_id)) lessonsById.set(row.lesson_id, {
         slug: row.lesson_slug, moduleSlug: row.module_slug, sequence: row.sequence_no, title: row.lesson_title, summary: row.summary,
-        explanation: row.explanation_md, objectives: row.objectives, estimatedMinutes: row.estimated_minutes, exercises: []
+        explanation: row.explanation_md, reviewSummary: row.review_summary || {}, objectives: row.objectives, estimatedMinutes: row.estimated_minutes, exercises: []
       });
       if (row.exercise_slug) lessonsById.get(row.lesson_id).exercises.push({
         slug: row.exercise_slug, position: row.exercise_position, interactionType: row.interaction_type,
