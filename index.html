@@ -3031,6 +3031,7 @@
       }
       goToScreen("hub");
       switchHubTab(tab);
+      if (tab === "subjects") loadDatabaseTracks();
     }
 
     function switchHubTab(tab) {
@@ -3457,9 +3458,8 @@
         document.getElementById("hub-subjects-grid").innerHTML = enemTrackCardMarkup() + visibleTracks.map(track => {
           const category = databaseCategory(track.area_slug);
           const color = /^#[0-9A-Fa-f]{6}$/.test(track.accent_color) ? track.accent_color : "#84A92C";
-          const isBiology = track.slug === "biologia" && Number(track.module_count) > 0;
-          const done = Number(isBiology ? track.module_completed_count : track.completed_count) || 0;
-          const total = Number(isBiology ? track.module_count : track.lesson_count) || 0;
+          const done = Number(track.completed_count) || 0;
+          const total = Number(track.lesson_count) || 0;
           const pct = total ? Math.round(done / total * 100) : 0;
           const lesson = track.next_lesson_title || "Conteúdo em preparação";
           const mentorName = trackMentorName(track);
@@ -3635,19 +3635,19 @@
       const current = activeStudySteps.find(item => item.status === "available");
       const doneCount = Math.min(completed, usesModules ? modules.length : lessons.length);
       const total = items.length;
-      const isBiology = track.slug === "biologia" && usesModules;
-      const progressDone = isBiology ? Math.min(Number(summary?.completed_count) || 0, lessons.length) : doneCount;
-      const progressTotal = isBiology ? lessons.length : total;
+      const isUnitTrack = usesModules;
+      const progressDone = isUnitTrack ? Math.min(Number(summary?.completed_count) || 0, lessons.length) : doneCount;
+      const progressTotal = isUnitTrack ? lessons.length : total;
       const pct = progressTotal ? Math.round(progressDone / progressTotal * 100) : 0;
       document.getElementById("study-area-label").textContent = `TRILHA DE ${track.name.toUpperCase()}`;
-      document.getElementById("study-board-title").textContent = isBiology ? "Unidades de Biologia" : track.name;
-      document.getElementById("board-banner").style.display = isBiology ? "none" : "flex";
+      document.getElementById("study-board-title").textContent = isUnitTrack ? `Unidades de ${track.name}` : track.name;
+      document.getElementById("board-banner").style.display = isUnitTrack ? "none" : "flex";
       document.getElementById("board-banner").style.background = "#319b96";
       document.getElementById("progress-counter").textContent = `${pct}%`;
       document.getElementById("study-progress-bar").style.width = `${pct}%`;
-      document.getElementById("study-progress-text").textContent = `${progressDone} de ${progressTotal} ${isBiology ? "tarefas" : "etapas"} concluídas`;
+      document.getElementById("study-progress-text").textContent = `${progressDone} de ${progressTotal} ${isUnitTrack ? "tarefas" : "etapas"} concluídas`;
       const currentPosition = current?.position || (activeStudySteps.indexOf(current) + 1);
-      document.getElementById("study-next-label").textContent = current ? `${isBiology ? "UNIDADE" : "ETAPA"} ${currentPosition} DE ${total}` : playable.length ? "TRILHA CONCLUÍDA" : "NOVOS CONTEÚDOS EM BREVE";
+      document.getElementById("study-next-label").textContent = current ? `${isUnitTrack ? "UNIDADE" : "ETAPA"} ${currentPosition} DE ${total}` : playable.length ? "TRILHA CONCLUÍDA" : "NOVOS CONTEÚDOS EM BREVE";
       document.getElementById("study-next-title").textContent = current?.title || "Parabéns pela trilha!";
       document.getElementById("study-next-description").textContent = current?.summary || (current ? "Uma etapa curta para avançar no seu ritmo." : "Você concluiu todas as etapas disponíveis.");
       continueButton.disabled = !current;
@@ -3657,7 +3657,7 @@
       document.getElementById("trail-mentor-avatar").innerHTML = getMentorAvatar(mentorKey, 116);
       document.getElementById("trail-mentor-name").textContent = trackMentor;
       document.getElementById("trail-mentor-speech").textContent = current?.summary || `Continue sua jornada de ${track.name} em pequenas etapas.`;
-      if (isBiology) {
+      if (isUnitTrack) {
         const unitPalette = [
           ["#319b96", "#247b77"], ["#ff6149", "#d9452f"], ["#0b253a", "#071a29"],
           ["#84a92c", "#607c1f"], ["#319b96", "#247b77"], ["#ff6149", "#d9452f"],
@@ -3682,7 +3682,7 @@
             const tooltipId = `activity-tip-${lesson.slug}`;
             return `<article class="study-path-node"><button class="study-node-button ${lessonStatus}" type="button" ${canStart ? `onclick="showStudyTaskActions(${index}, '${escapeHTML(lesson.slug)}', '${lessonStatus}', this)"` : "disabled"} aria-label="${escapeHTML(lesson.title)} — ${escapeHTML(label)}${questionCount ? ` — ${questionCount} questões` : ""}" aria-describedby="${tooltipId}" title="${escapeHTML(label)}${questionCount ? ` · ${questionCount} questões` : ""}"><img src="./assets/icons/${icon}" alt=""></button><div class="study-node-tooltip" id="${tooltipId}" role="tooltip"><span>${escapeHTML(label)}</span>${questionCount ? `<small>${questionCount} questões</small>` : ""}</div><div class="study-node-copy"><h3>${escapeHTML(lesson.title)}</h3></div></article>`;
           }).join("") : `<div class="study-unit-empty">${Number(module.exerciseCount) ? "Atividade disponível em breve." : "Atividades em preparação."}</div>`;
-          return `<section class="study-unit-section" style="--unit-color:${color};--unit-shadow:${shadow}"><header class="study-unit-banner"><div><small>UNIDADE ${String(module.position).padStart(2, "0")} · BIOLOGIA</small><h2>${escapeHTML(module.title)}</h2></div><span class="study-unit-percent">${unitPercent}%</span></header><h3 class="study-unit-activity-title">Trilha de atividades</h3><div class="study-unit-path">${activities}</div></section>`;
+          return `<section class="study-unit-section" style="--unit-color:${color};--unit-shadow:${shadow}"><header class="study-unit-banner"><div><small>UNIDADE ${String(module.position).padStart(2, "0")} · ${escapeHTML(track.name.toUpperCase())}</small><h2>${escapeHTML(module.title)}</h2></div><span class="study-unit-percent">${unitPercent}%</span></header><h3 class="study-unit-activity-title">Trilha de atividades</h3><div class="study-unit-path">${activities}</div></section>`;
         }).join("");
       } else {
         path.innerHTML = activeStudySteps.length ? activeStudySteps.map((item, index) => {
