@@ -6,7 +6,8 @@
   "scripts": {
     "db:setup": "node db/setup-local-db.mjs",
     "account:reset-password": "node db/start-local-db.mjs && node scripts/reset-password.mjs",
-    "start": "node db/start-local-db.mjs && node server.js"
+    "start": "node db/start-local-db.mjs && node scripts/start-java-backend.mjs",
+    "build:java": "node scripts/start-java-backend.mjs --build-only"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

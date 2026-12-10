@@ -939,6 +939,8 @@
     .study-node-copy p.is-available { color:#26845c; }
     .study-units { display:flex; flex-direction:column; gap:24px; padding:18px 0 8px; }
     .study-unit-section { --unit-color:#319b96; --unit-shadow:#247b77; }
+    body.trail-open .navbar-wrap { display:none; }
+    body.trail-open #screen-trail { height:100vh; min-height:100vh; }
     .study-unit-section:not(:last-child) { padding-bottom:22px; border-bottom:2px dashed var(--border-warm); }
     .study-unit-banner { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:88px; padding:16px 22px; border-radius:20px; color:#fff; background:var(--unit-color); box-shadow:0 5px 0 var(--unit-shadow); }
     .study-unit-banner small { display:block; margin-bottom:4px; font-size:.74rem; font-weight:900; letter-spacing:.13em; opacity:.86; }
@@ -986,6 +988,65 @@
     @media(max-width:600px) { .study-units { gap:20px; padding-top:14px; } .study-unit-banner { min-height:76px; padding:13px 14px; border-radius:16px; } .study-unit-banner h2 { font-size:1.2rem; } .study-unit-banner small { font-size:.6rem; } .study-unit-percent { padding:7px 9px; font-size:.85rem; } .study-unit-activity-title { margin-top:17px; font-size:.65rem; } .study-unit-path { gap:6px; } .study-unit-path .study-path-node { grid-template-columns:1fr 80px 1fr; min-height:100px; } .study-unit-path::before { border-left-width:3px; } }
     @media(max-width:600px) { .study-home { padding:8px 12px 24px; } .study-home-top { padding:4px 0 12px; } .study-brand { font-size:1.25rem; } .study-brand-mark { width:32px; height:32px; } .study-top-stats { gap:4px; } .study-subject-switch { gap:5px; padding:8px; font-size:.92rem; } .study-subject-switch img { width:23px; height:23px; } .study-stat { min-width:38px; font-size:.95rem; } .study-stat img { width:22px; height:22px; } .study-home-grid { padding-top:14px; gap:14px; } .study-board-card { padding:0 0 16px; } .study-board-banner { min-height:82px; padding:14px; border-radius:16px; } .study-board-banner h1 { font-size:1.25rem; } .study-board-banner small { font-size:.62rem; } .study-path-wrap { min-height:500px; padding:18px 0; } .study-path { gap:8px; } .study-path-node { grid-template-columns:1fr 80px 1fr; min-height:112px; } .study-node-button { width:76px; height:76px; border-width:5px; } .study-node-copy h3 { font-size:.78rem; } .study-node-copy p { font-size:.59rem; letter-spacing:.04em; } .study-path-node:nth-child(odd) .study-node-copy { padding-right:10px; } .study-path-node:nth-child(even) .study-node-copy { padding-left:10px; } .study-path-line { border-left-width:3px; } .study-sidebar { grid-template-columns:1fr; } .study-mentor-card { grid-column:auto; } }
     @media(max-width:600px) { .study-unit-path .study-path-node { min-height:136px; } }
+
+    /* Caminho de aprendizagem inspirado em mapas de unidades, com a identidade Ágora. */
+    .study-unit-section { --unit-color:#319b96; --unit-shadow:#247b77; }
+    .study-unit-banner { border-radius:18px; box-shadow:0 5px 0 var(--unit-shadow),0 12px 24px #0b253a14; }
+    .study-unit-activity-title { margin:26px 0 0; }
+    .study-unit-path {
+      display:flex; flex-direction:column; align-items:center; gap:0; max-width:700px;
+      padding:22px 0 38px;
+    }
+    .study-unit-path::before {
+      content:""; position:absolute; z-index:0; top:44px; bottom:58px; left:50%;
+      border-left:5px dotted #c6ded9; transform:translateX(-50%);
+    }
+    .study-unit-path .study-path-node {
+      display:grid; grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr);
+      align-items:center; gap:0; width:100%; min-height:142px; padding:8px 0;
+    }
+    .study-unit-path .study-path-node:first-child { grid-column:auto; width:100%; justify-self:auto; }
+    .study-unit-path .study-node-button {
+      grid-column:2; grid-row:1; width:88px; height:88px; padding:13px;
+      border:6px solid #c9e5df; background:#fff; box-shadow:0 7px 0 #b7d8d0,0 10px 22px #0b253a16;
+      transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .study-unit-path .study-node-button.available {
+      border-color:#a8ddd3; background:#e7f6f2; box-shadow:0 7px 0 #319b96,0 10px 22px #0b253a18;
+    }
+    .study-unit-path .study-node-button.available:hover { transform:translateY(-3px) scale(1.04); }
+    .study-unit-path .study-node-button.done {
+      border-color:#ffc3b8; background:#fff0ec; box-shadow:0 7px 0 #ff6149,0 10px 22px #0b253a16;
+    }
+    .study-unit-path .study-node-button.done img { filter:none; }
+    .study-unit-path .study-node-button:disabled { opacity:.78; filter:grayscale(.82); }
+    .study-unit-path .study-node-copy { max-width:250px; text-align:right!important; padding:0 22px 0 8px!important; }
+    .study-unit-path .study-path-node:nth-child(even) .study-node-copy { grid-column:3; text-align:left!important; padding:0 8px 0 22px!important; }
+    .study-unit-path .study-node-copy h3 { font-size:.95rem; }
+    .study-unit-path .study-node-tooltip { top:14px; }
+    .study-unit-empty { z-index:1; background:var(--bg-card); }
+    html[data-theme="dark"] .study-unit-path::before { border-color:#315b58; }
+    html[data-theme="dark"] .study-unit-path .study-node-button { background:#1b2733; border-color:#315b58; }
+    html[data-theme="dark"] .study-unit-path .study-node-button.available { background:#203a3a; border-color:#4a9e91; }
+    html[data-theme="dark"] .study-unit-path .study-node-button.done { background:#3b2929; border-color:#e78673; }
+    @media(max-width:700px) {
+      .study-unit-path { padding:14px 0 28px; }
+      .study-unit-path::before { top:36px; bottom:42px; border-left-width:4px; }
+      .study-unit-path .study-path-node,.study-unit-path .study-path-node:first-child { grid-template-columns:minmax(0,1fr) 86px minmax(0,1fr); min-height:116px; padding:6px 0; }
+      .study-unit-path .study-node-button { width:72px; height:72px; padding:10px; border-width:5px; }
+      .study-unit-path .study-node-copy { padding-right:10px!important; }
+      .study-unit-path .study-path-node:nth-child(even) .study-node-copy { padding-left:10px!important; }
+      .study-unit-path .study-node-copy h3 { font-size:.78rem; }
+    }
+    @media(max-width:1050px) {
+      .study-home-grid { grid-template-columns:minmax(0,1fr); }
+      .study-sidebar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .study-mentor-card { grid-column:1/-1; }
+    }
+    @media(max-width:700px) {
+      .study-sidebar { grid-template-columns:1fr; }
+      .study-mentor-card { grid-column:auto; }
+    }
 
     /* Modal */
     .modal-overlay {
@@ -1952,6 +2013,7 @@
         <div class="study-left-brand">Ágora</div>
         <nav class="study-left-links">
           <button class="study-left-link active" type="button" onclick="goToScreen('trail')"><img src="./assets/icons/book.svg" alt="">Aprender</button>
+          <button class="study-left-link" type="button" onclick="openHub('subjects')"><span aria-hidden="true">🏠</span>Hub do aluno</button>
           <button class="study-left-link" type="button" onclick="openHub('profile')"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="7" fill="#65b6f6"/><path d="M4 29c.8-7 5.2-11 12-11s11.2 4 12 11" fill="#4b91e8"/></svg>Perfil</button>
           <button class="study-left-link" type="button" onclick="openHub('profile');document.getElementById('profile-badges-grid').scrollIntoView({behavior:'smooth',block:'center'})"><img src="./assets/icons/trophy.svg" alt="">Conquistas</button>
         </nav>
@@ -2486,6 +2548,7 @@
     // =========================================================
     function goToScreen(name) {
       saveProgress();
+      document.body.classList.toggle("trail-open", name === "trail");
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(`screen-${name}`).classList.add("active");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3596,10 +3659,10 @@
       document.getElementById("trail-mentor-speech").textContent = current?.summary || `Continue sua jornada de ${track.name} em pequenas etapas.`;
       if (isBiology) {
         const unitPalette = [
-          ["#319b96", "#247b77"], ["#6c63c7", "#5148a2"], ["#e29a2d", "#b97416"],
-          ["#3187bd", "#24658f"], ["#d76886", "#aa4662"], ["#58a665", "#3c8048"],
-          ["#e4773b", "#b85327"], ["#458f9c", "#326d78"], ["#9a6bb7", "#754c91"],
-          ["#d3a83e", "#a47f27"], ["#57997a", "#3d765c"], ["#5e83bd", "#45618f"], ["#b97054", "#925039"]
+          ["#319b96", "#247b77"], ["#ff6149", "#d9452f"], ["#0b253a", "#071a29"],
+          ["#84a92c", "#607c1f"], ["#319b96", "#247b77"], ["#ff6149", "#d9452f"],
+          ["#0b253a", "#071a29"], ["#84a92c", "#607c1f"], ["#319b96", "#247b77"],
+          ["#ff6149", "#d9452f"], ["#0b253a", "#071a29"], ["#84a92c", "#607c1f"], ["#319b96", "#247b77"]
         ];
         path.innerHTML = modules.map((module, index) => {
           const unit = activeStudySteps[index];

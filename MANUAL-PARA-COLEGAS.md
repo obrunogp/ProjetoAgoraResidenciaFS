@@ -17,6 +17,8 @@ Não abra `index.html` diretamente: a plataforma precisa do servidor local para 
 Instale:
 
 - **Node.js LTS 20 ou superior**, que inclui o npm.
+- **JDK Java 21 ou superior**.
+- **Maven 3.6.3 ou superior**.
 - **PostgreSQL** com as ferramentas de linha de comando disponíveis (`initdb`, `pg_ctl`, `psql` e `createdb`).
 
 No macOS, uma instalação do PostgreSQL que disponibilize essas ferramentas no Terminal funciona. No Windows, instale o PostgreSQL e habilite/adicone a pasta `bin` do PostgreSQL ao `PATH`. No Linux, instale o pacote PostgreSQL da distribuição.
@@ -49,6 +51,7 @@ Para encerrar, volte ao Terminal/PowerShell e pressione **Ctrl + C**. Nas próxi
 ## Se algo não funcionar
 
 - **`npm` não encontrado:** instale o Node.js LTS e abra uma nova janela do Terminal/PowerShell.
+- **Java ou Maven não encontrados:** instale o JDK 21+ e o Maven 3.6.3+, configure `JAVA_HOME` e, se necessário, `MAVEN_HOME`, depois abra uma nova janela do Terminal/PowerShell.
 - **`initdb`, `pg_ctl`, `psql` ou `createdb` não encontrados:** instale o PostgreSQL com as ferramentas de linha de comando e configure o `PATH`.
 - **A porta 3000 ou 5434 já está em uso:** feche outra cópia da Ágora ou outro serviço que esteja usando a porta e tente novamente.
 - **O navegador não abre a página:** confirme que `npm start` continua executando e use exatamente `http://localhost:3000`.
