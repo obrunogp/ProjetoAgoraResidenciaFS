@@ -97,5 +97,6 @@ run('psql', ['-q', '-h', '127.0.0.1', '-p', dbPort, '-U', dbUser, '-d', dbName, 
 run('psql', ['-q', '-h', '127.0.0.1', '-p', dbPort, '-U', dbUser, '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'db', '010-biologia-origem-protocelulas-e-primeiras-evidencias.sql')], { env: connectionEnv });
 run('psql', ['-q', '-h', '127.0.0.1', '-p', dbPort, '-U', dbUser, '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'db', '011-resumo-revisao-origem-da-vida.sql')], { env: connectionEnv });
 run('psql', ['-q', '-h', '127.0.0.1', '-p', dbPort, '-U', dbUser, '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'db', '012-matematica-unidade-inicial.sql')], { env: connectionEnv });
+run('psql', ['-q', '-h', '127.0.0.1', '-p', dbPort, '-U', dbUser, '-d', dbName, '-v', 'ON_ERROR_STOP=1', '-f', path.join(root, 'db', '013-desafio-diario.sql')], { env: connectionEnv });
 
 console.log(`Banco PostgreSQL local configurado na porta ${dbPort} e arquivos da Ágora importados.`);

@@ -56,6 +56,10 @@ public class AgoraApiController implements WebMvcConfigurer {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/assets/**")
                 .addResourceLocations(projectRoot.resolve("assets").toUri().toString());
+        registry.addResourceHandler("/css/**")
+                .addResourceLocations(projectRoot.resolve("css").toUri().toString());
+        registry.addResourceHandler("/js/**")
+                .addResourceLocations(projectRoot.resolve("js").toUri().toString());
     }
 
     @GetMapping(value = {"/", "/index.html"}, produces = MediaType.TEXT_HTML_VALUE)
@@ -186,6 +190,68 @@ public class AgoraApiController implements WebMvcConfigurer {
                 FROM agora_users u LEFT JOIN agora_user_profiles p ON p.user_id=u.id WHERE u.id=?
                 """, user.get("id"));
         return Map.of("user", normalizeRow(profile, Set.of("preferred_days")));
+    }
+
+    @GetMapping("/api/daily-challenge")
+    public Map<String, Object> dailyChallenge(HttpServletRequest request) {
+        Map<String, Object> user = requireUser(request);
+        List<Map<String, Object>> questions = jdbc.queryForList("""
+                SELECT q.id,q.subject_slug,q.statement,q.is_true,q.explanation,q.topic,q.difficulty
+                FROM agora_daily_challenge_questions q
+                WHERE q.is_active=true
+                ORDER BY md5(current_date::text || ':' || q.subject_slug || ':' || q.id::text)
+                LIMIT 5
+                """);
+        if (questions.size() < 5) throw new ApiException(503, "O desafio diário ainda não tem questões suficientes.");
+        List<Map<String, Object>> previous = jdbc.queryForList("""
+                SELECT question_id,is_correct FROM agora_daily_challenge_answers
+                WHERE user_id=? AND challenge_date=current_date ORDER BY question_order
+                """, user.get("id"));
+        List<Map<String, Object>> publicQuestions = questions.stream().map(question -> {
+            Map<String,Object> item = new LinkedHashMap<>(question);
+            item.remove("is_true");
+            return item;
+        }).toList();
+        return Map.of("date", java.time.LocalDate.now(), "questions", publicQuestions,
+                "answers", previous, "completed", previous.size() == 5,
+                "rewarded", !jdbc.queryForList("SELECT 1 FROM agora_daily_challenge_rewards WHERE user_id=? AND challenge_date=current_date", Integer.class, user.get("id")).isEmpty());
+    }
+
+    @PostMapping("/api/daily-challenge/answer")
+    public Map<String, Object> answerDailyChallenge(@RequestBody Map<String,Object> body, HttpServletRequest request) {
+        Map<String,Object> user = requireUser(request);
+        Number rawId = body.get("questionId") instanceof Number n ? n : null;
+        Object rawAnswer = body.get("answer");
+        if (rawId == null || !(rawAnswer instanceof Boolean answer)) throw new ApiException(400,"Resposta inválida.");
+        return transactions.execute(status -> {
+            Integer order = jdbc.queryForObject("""
+                    SELECT question_order FROM (
+                      SELECT id,row_number() OVER (ORDER BY md5(current_date::text || ':' || subject_slug || ':' || id::text))::int AS question_order
+                      FROM agora_daily_challenge_questions WHERE is_active=true
+                    ) daily WHERE id=? AND question_order<=5
+                    """, Integer.class, rawId.longValue());
+            if (order == null) throw new ApiException(400,"Esta questão não faz parte do desafio de hoje.");
+            List<Map<String,Object>> existing = jdbc.queryForList("SELECT is_correct FROM agora_daily_challenge_answers WHERE user_id=? AND challenge_date=current_date AND question_id=?",user.get("id"),rawId.longValue());
+            if (!existing.isEmpty()) {
+                boolean wasCorrect = Boolean.TRUE.equals(existing.getFirst().get("is_correct"));
+                String priorExplanation = jdbc.queryForObject("SELECT explanation FROM agora_daily_challenge_questions WHERE id=?",String.class,rawId.longValue());
+                int priorAnswered = jdbc.queryForObject("SELECT count(*)::int FROM agora_daily_challenge_answers WHERE user_id=? AND challenge_date=current_date",Integer.class,user.get("id"));
+                int priorCorrect = jdbc.queryForObject("SELECT count(*)::int FROM agora_daily_challenge_answers WHERE user_id=? AND challenge_date=current_date AND is_correct=true",Integer.class,user.get("id"));
+                return Map.of("correct",wasCorrect,"explanation",priorExplanation,"answered",priorAnswered,"correctCount",priorCorrect,"finished",priorAnswered==5,"xp",0,"rewarded",false,"alreadyAnswered",true);
+            }
+            Boolean correct = jdbc.queryForObject("SELECT is_true=? FROM agora_daily_challenge_questions WHERE id=? AND is_active=true",Boolean.class,answer,rawId.longValue());
+            if (correct == null) throw new ApiException(404,"Questão não encontrada.");
+            String explanation = jdbc.queryForObject("SELECT explanation FROM agora_daily_challenge_questions WHERE id=?",String.class,rawId.longValue());
+            jdbc.update("INSERT INTO agora_daily_challenge_answers(user_id,challenge_date,question_id,question_order,answer,is_correct) VALUES (?,current_date,?,?,?,?)",user.get("id"),rawId.longValue(),order,answer,correct);
+            int answered = jdbc.queryForObject("SELECT count(*)::int FROM agora_daily_challenge_answers WHERE user_id=? AND challenge_date=current_date",Integer.class,user.get("id"));
+            int correctCount = jdbc.queryForObject("SELECT count(*)::int FROM agora_daily_challenge_answers WHERE user_id=? AND challenge_date=current_date AND is_correct=true",Integer.class,user.get("id"));
+            int xp = 0; boolean rewarded = false;
+            if(answered==5){ xp=30+(correctCount>=5?20:correctCount==4?10:correctCount==3?5:0);
+                int inserted=jdbc.update("INSERT INTO agora_daily_challenge_rewards(user_id,challenge_date,correct_count,xp_earned) VALUES (?,current_date,?,?) ON CONFLICT(user_id,challenge_date) DO NOTHING",user.get("id"),correctCount,xp);
+                if(inserted>0){ rewarded=true; jdbc.update("INSERT INTO agora_subject_progress(user_id,track_id,xp_total,updated_at) VALUES (?,?,?,now()) ON CONFLICT(user_id,track_id) DO UPDATE SET xp_total=agora_subject_progress.xp_total+excluded.xp_total,updated_at=now()",user.get("id"),jdbc.queryForObject("SELECT id FROM agora_subject_tracks WHERE slug='matematica'",Long.class),xp); jdbc.update("INSERT INTO agora_daily_activity(user_id,activity_date,xp_earned,exercises_answered) VALUES (?,current_date,?,5) ON CONFLICT(user_id,activity_date) DO UPDATE SET xp_earned=agora_daily_activity.xp_earned+excluded.xp_earned,exercises_answered=agora_daily_activity.exercises_answered+excluded.exercises_answered",user.get("id"),xp); }
+            }
+            return Map.of("correct",correct,"explanation",explanation,"answered",answered,"correctCount",correctCount,"finished",answered==5,"xp",xp,"rewarded",rewarded);
+        });
     }
 
     @PutMapping("/api/profile")
