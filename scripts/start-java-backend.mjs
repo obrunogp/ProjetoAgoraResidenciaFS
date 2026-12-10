@@ -41,7 +41,7 @@ if (!home) {
   process.exit(1);
 }
 
-const environment = { ...process.env, JAVA_HOME: home, PATH: `${path.join(home, 'bin')}${path.delimiter}${process.env.PATH || ''}` };
+const environment = { NODE_ENV: 'development', ...process.env, JAVA_HOME: home, PATH: `${path.join(home, 'bin')}${path.delimiter}${process.env.PATH || ''}` };
 const args = buildOnly ? ['-DskipTests', 'package'] : 'spring-boot:run'.split(' ');
 const child = spawn(mavenCommand(), args, { stdio: 'inherit', env: environment, shell: windows });
 child.on('error', error => {

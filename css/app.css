@@ -1530,3 +1530,22 @@
       .mockup-card { width:150px; }
       .landing-footer-inner { flex-direction:column; text-align:center; }
     }
+/* Área da conta */
+.account-box { max-width: 720px; }
+.account-details { border:1px solid var(--border-warm); border-radius:18px; overflow:hidden; background:var(--bg-card); }
+.account-row { min-height:76px; padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--border-warm); }
+.account-value { min-width:0; display:grid; gap:5px; }
+.account-value strong { color:var(--navy-soft); font-size:.86rem; }
+.account-value span { overflow-wrap:anywhere; font-weight:700; }
+.account-edit { flex:0 0 42px; width:42px; height:42px; border:1px solid var(--border-warm); border-radius:13px; background:var(--bg-cream); cursor:pointer; transition:transform .15s,border-color .15s; }
+.account-edit:hover,.account-edit:focus-visible { border-color:var(--coral); transform:translateY(-1px); outline:none; }
+.account-editor { padding:16px 18px 20px; background:var(--bg-cream); border-bottom:1px solid var(--border-warm); }
+.account-row-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.account-row-actions button { min-width:115px; }
+.account-details .account-row:last-child { border-bottom:0; }
+.account-language { display:flex; justify-content:space-between; gap:16px; padding:16px; margin:18px 0; border:1px solid var(--border-warm); border-radius:16px; background:var(--bg-cream); }
+.account-box .form-input { width:100%; margin:7px 0 16px; }
+.account-box .form-label { display:block; font-weight:700; }
+.account-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.account-actions button { flex:1 1 180px; }
+@media (max-width:560px) { .account-language { flex-direction:column; gap:4px; } .account-actions button { flex-basis:100%; } }

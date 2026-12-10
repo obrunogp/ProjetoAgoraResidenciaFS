@@ -158,7 +158,7 @@
       <div class="login-right">
         <div class="auth-tabs">
           <button class="auth-tab active" id="auth-tab-login" onclick="switchAuthMode('login')">Entrar</button>
-          <button class="auth-tab" id="auth-tab-register" onclick="switchAuthMode('register')">Criar conta</button>
+          <button class="auth-tab" id="auth-tab-register" onclick="startRegistration()">Criar conta</button>
         </div>
 
         <form onsubmit="handleLoginSubmit(event)">
@@ -263,7 +263,7 @@
 
       <div class="step-actions">
         <button class="btn btn-secondary" onclick="goToScreen('goal')">← Voltar</button>
-        <button class="btn btn-primary" id="btn-days-next" onclick="goToScreen('profile-setup')">Continuar →</button>
+        <button class="btn btn-primary" id="btn-days-next" onclick="continueAfterPlanning()">Continuar →</button>
       </div>
     </div>
   </section>
@@ -401,7 +401,7 @@
             <h4><img src="./assets/icons/brain.svg" alt=""> Progresso ENEM</h4>
             <span style="font-size:0.82rem; font-weight:700; color: var(--purple);" id="hub-overall-pct">0%</span>
           </div>
-          <div class="big-stat-value"><span id="hub-total-done">0</span> / 32 aulas</div>
+          <div class="big-stat-value"><span id="hub-total-done">0</span> / <span id="hub-total-lessons">0</span> aulas</div>
           <div class="mini-bar-track">
             <div class="mini-bar-fill" id="hub-overall-bar" style="width: 0%; background: var(--purple);"></div>
           </div>
@@ -493,6 +493,23 @@
   </section>
 
   <!-- SCREEN 7: TRILHA EM ESPIRAL -->
+  <section id="screen-account" class="screen">
+    <div class="onboarding-box account-box">
+      <p class="step-label">MINHA CONTA</p>
+      <h1 class="step-title">Seus dados</h1>
+      <p class="step-desc">Atualize suas informações de acesso à Ágora.</p>
+      <div class="account-details">
+        <div class="account-row"><div class="account-value"><strong>Nome</strong><span id="account-name-value"></span></div><button class="account-edit" type="button" onclick="editAccountField('name')" aria-label="Editar nome">✏️</button></div>
+        <div class="account-editor" id="account-name-editor" hidden><label class="form-label" for="account-name-input">Novo nome</label><input class="form-input" id="account-name-input" maxlength="80" autocomplete="name"><div class="account-row-actions"><button class="btn btn-primary btn-sm" type="button" onclick="saveAccountField('name')">Salvar</button><button class="btn btn-secondary btn-sm" type="button" onclick="cancelAccountEdit('name')">Cancelar</button></div></div>
+        <div class="account-row"><div class="account-value"><strong>E-mail</strong><span id="account-email-value"></span></div><button class="account-edit" type="button" onclick="editAccountField('email')" aria-label="Editar e-mail">✏️</button></div>
+        <div class="account-editor" id="account-email-editor" hidden><label class="form-label" for="account-email-input">Novo e-mail</label><input class="form-input" id="account-email-input" type="email" maxlength="254" autocomplete="email"><label class="form-label" for="account-current-password">Confirme sua senha atual</label><input class="form-input" id="account-current-password" type="password" autocomplete="current-password"><div class="account-row-actions"><button class="btn btn-primary btn-sm" type="button" onclick="saveAccountField('email')">Salvar</button><button class="btn btn-secondary btn-sm" type="button" onclick="cancelAccountEdit('email')">Cancelar</button></div></div>
+        <div class="account-row"><div class="account-value"><strong>Idioma</strong><span>Português (Brasil)</span></div></div>
+      </div>
+      <p id="account-feedback" class="auth-feedback" aria-live="polite"></p>
+      <div class="account-actions"><button class="btn btn-secondary" type="button" onclick="logout()">Sair da conta</button><button class="btn btn-secondary" type="button" onclick="goToScreen('hub')">Voltar ao Hub</button></div>
+    </div>
+  </section>
+
   <section id="screen-trail" class="screen">
     <div class="study-home">
       <aside class="study-left-nav" aria-label="Navegação do aluno">

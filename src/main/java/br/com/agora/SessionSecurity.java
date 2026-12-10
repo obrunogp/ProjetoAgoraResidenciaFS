@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Mac;
@@ -32,14 +33,19 @@ public class SessionSecurity {
     private static final Base64.Decoder URL_DECODER = Base64.getUrlDecoder();
     private final byte[] secret;
     private final ObjectMapper mapper;
+    private final JdbcTemplate jdbc;
     private final boolean secureCookie;
 
     public SessionSecurity(@Value("${SESSION_SECRET:}") String secret,
-                           @Value("${NODE_ENV:development}") String environment,
-                           ObjectMapper mapper) {
+                           @Value("${NODE_ENV:production}") String environment,
+                           ObjectMapper mapper, JdbcTemplate jdbc) {
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
         this.mapper = mapper;
+        this.jdbc = jdbc;
         this.secureCookie = "production".equalsIgnoreCase(environment);
+        if (this.secureCookie && secret.length() < 32) {
+            throw new IllegalStateException("Em produção, SESSION_SECRET deve ter pelo menos 32 caracteres.");
+        }
     }
 
     public boolean configured() { return secret.length >= 32; }
@@ -67,8 +73,12 @@ public class SessionSecurity {
     public String sessionToken(UUID userId) {
         try {
             Map<String, Object> payloadData = new LinkedHashMap<>();
+            UUID sessionId = UUID.randomUUID();
+            long expiresAt = System.currentTimeMillis() + SESSION_MILLIS;
             payloadData.put("sub", userId.toString());
-            payloadData.put("exp", System.currentTimeMillis() + SESSION_MILLIS);
+            payloadData.put("sid", sessionId.toString());
+            payloadData.put("exp", expiresAt);
+            jdbc.update("INSERT INTO agora_sessions(id,user_id,expires_at) VALUES (?,?,to_timestamp(? / 1000.0))", sessionId, userId, expiresAt);
             String payload = URL_ENCODER.encodeToString(mapper.writeValueAsBytes(payloadData));
             return payload + "." + URL_ENCODER.encodeToString(hmac(payload));
         } catch (Exception error) {
@@ -90,8 +100,12 @@ public class SessionSecurity {
             String[] pieces = token.split("\\.");
             if (pieces.length != 2 || !MessageDigest.isEqual(URL_DECODER.decode(pieces[1]), hmac(pieces[0]))) return null;
             Map<String, Object> data = mapper.readValue(URL_DECODER.decode(pieces[0]), new TypeReference<>() {});
-            if (!(data.get("sub") instanceof String sub) || !(data.get("exp") instanceof Number exp) || exp.longValue() <= System.currentTimeMillis()) return null;
-            return UUID.fromString(sub);
+            if (!(data.get("sub") instanceof String sub) || !(data.get("sid") instanceof String sid) ||
+                    !(data.get("exp") instanceof Number exp) || exp.longValue() <= System.currentTimeMillis()) return null;
+            UUID sessionId = UUID.fromString(sid);
+            UUID userId = UUID.fromString(sub);
+            Boolean active = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM agora_sessions WHERE id=? AND user_id=? AND expires_at>now())", Boolean.class, sessionId, userId);
+            return Boolean.TRUE.equals(active) ? userId : null;
         } catch (Exception error) {
             return null;
         }
@@ -109,6 +123,24 @@ public class SessionSecurity {
                 .path("/").httpOnly(true).sameSite("Lax").maxAge(0);
         if (secureCookie) builder.secure(true);
         return builder.build().toString();
+    }
+
+    public void revoke(HttpServletRequest request) {
+        String cookieHeader = request.getHeader("Cookie");
+        if (cookieHeader == null) return;
+        Arrays.stream(cookieHeader.split(";")).map(String::trim).filter(part -> part.startsWith("agora_session="))
+                .map(part -> part.substring("agora_session=".length())).findFirst().ifPresent(token -> {
+                    try {
+                        String[] pieces = token.split("\\.");
+                        if (pieces.length != 2 || !MessageDigest.isEqual(URL_DECODER.decode(pieces[1]), hmac(pieces[0]))) return;
+                        Map<String, Object> data = mapper.readValue(URL_DECODER.decode(pieces[0]), new TypeReference<>() {});
+                        if (data.get("sid") instanceof String sid) jdbc.update("DELETE FROM agora_sessions WHERE id=?", UUID.fromString(sid));
+                    } catch (Exception ignored) { }
+                });
+    }
+
+    public String fingerprint(String value) {
+        return URL_ENCODER.encodeToString(hmac(value));
     }
 
     private byte[] hmac(String message) {

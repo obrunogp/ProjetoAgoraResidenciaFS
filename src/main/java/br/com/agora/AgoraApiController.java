@@ -26,6 +26,7 @@ import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
 public class AgoraApiController implements WebMvcConfigurer {
@@ -34,6 +35,7 @@ public class AgoraApiController implements WebMvcConfigurer {
     private static final Pattern AREA = Pattern.compile("^[a-z-]{2,40}$");
     private static final Pattern ALTERNATIVE = Pattern.compile("^[A-E]$");
     private static final Set<String> WEEKDAYS = Set.of("Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb");
+    private static final int LOGIN_LIMIT = 12;
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate transactions;
@@ -44,7 +46,7 @@ public class AgoraApiController implements WebMvcConfigurer {
 
     public AgoraApiController(JdbcTemplate jdbc, DataSourceTransactionManager transactionManager,
                               SessionSecurity sessions, ObjectMapper mapper,
-                              @Value("${NODE_ENV:development}") String environment) {
+                              @Value("${NODE_ENV:production}") String environment) {
         this.jdbc = jdbc;
         this.transactions = new TransactionTemplate(transactionManager);
         this.sessions = sessions;
@@ -157,8 +159,9 @@ public class AgoraApiController implements WebMvcConfigurer {
     }
 
     @PostMapping("/api/auth/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<?> login(@RequestBody Map<String, Object> body, HttpServletRequest request) {
         requireSessionSecret();
+        if (isLoginRateLimited(request.getRemoteAddr())) throw new ApiException(429, "Muitas tentativas. Aguarde 15 minutos e tente novamente.");
         String email = string(body.get("email"));
         String password = string(body.get("password"));
         if (!validEmail(email) || password == null) throw new ApiException(400, "Informe e-mail e senha.");
@@ -166,8 +169,10 @@ public class AgoraApiController implements WebMvcConfigurer {
                 SELECT id, email, display_name, role, password_hash FROM agora_users
                 WHERE lower(email)=lower(?) AND is_active=true
                 """, email.trim());
-        if (rows.isEmpty() || !sessions.verifyPassword(password, string(rows.getFirst().get("password_hash"))))
+        if (rows.isEmpty() || !sessions.verifyPassword(password, string(rows.getFirst().get("password_hash")))) {
+            recordLoginFailure(request.getRemoteAddr());
             throw new ApiException(401, "E-mail ou senha incorretos.");
+        }
         Map<String, Object> user = new LinkedHashMap<>(rows.getFirst());
         jdbc.update("UPDATE agora_users SET last_login_at=now(), updated_at=now() WHERE id=?", user.get("id"));
         user.remove("password_hash");
@@ -176,8 +181,37 @@ public class AgoraApiController implements WebMvcConfigurer {
     }
 
     @PostMapping("/api/auth/logout")
-    public ResponseEntity<Map<String, Object>> logout() {
+    public ResponseEntity<Map<String, Object>> logout(HttpServletRequest request) {
+        sessions.revoke(request);
         return ResponseEntity.ok().header("Set-Cookie", sessions.clearCookie()).body(Map.of("ok", true));
+    }
+
+    @PutMapping("/api/account")
+    public ResponseEntity<?> updateAccount(HttpServletRequest request, @RequestBody Map<String, Object> body) {
+        Map<String, Object> user = requireUser(request);
+        String name = string(body.get("displayName"));
+        String email = string(body.get("email"));
+        String currentPassword = string(body.get("currentPassword"));
+        boolean emailChanged = !email.trim().equalsIgnoreCase(string(user.get("email")));
+        if (name == null || name.isBlank() || name.trim().length() > 80 || !validEmail(email) ||
+                (emailChanged && (currentPassword == null || currentPassword.isBlank())))
+            throw new ApiException(400, "Confira o nome e o e-mail. Para trocar o e-mail, confirme sua senha atual.");
+        if (emailChanged) {
+            Map<String, Object> credentials = jdbc.queryForMap("SELECT password_hash FROM agora_users WHERE id=?", user.get("id"));
+            if (!sessions.verifyPassword(currentPassword, string(credentials.get("password_hash"))))
+                throw new ApiException(401, "A senha atual está incorreta.");
+        }
+        try {
+            transactions.execute(status -> {
+                jdbc.update("UPDATE agora_users SET email=?,display_name=?,updated_at=now() WHERE id=?", email.trim().toLowerCase(Locale.ROOT), name.trim(), user.get("id"));
+                if (emailChanged) jdbc.update("DELETE FROM agora_sessions WHERE user_id=?", user.get("id"));
+                return null;
+            });
+        } catch (DataIntegrityViolationException error) {
+            throw new ApiException(409, "Este e-mail já está em uso.");
+        }
+        UUID userId = uuid(user.get("id"));
+        return ResponseEntity.ok().header("Set-Cookie", sessions.cookie(userId)).body(Map.of("ok", true, "displayName", name.trim(), "email", email.trim().toLowerCase(Locale.ROOT)));
     }
 
     @GetMapping("/api/me")
@@ -186,7 +220,10 @@ public class AgoraApiController implements WebMvcConfigurer {
         Map<String, Object> profile = jdbc.queryForMap("""
                 SELECT u.id, u.email, u.display_name, p.daily_goal_minutes, p.preferred_days, p.timezone, p.school_year, p.avatar_key,
                        COALESCE((SELECT sum(sp.xp_total) FROM agora_subject_progress sp WHERE sp.user_id=u.id), 0)::int AS xp_total,
-                       COALESCE((SELECT max(sp.current_streak_days) FROM agora_subject_progress sp WHERE sp.user_id=u.id), 0)::int AS streak
+                       COALESCE((SELECT max(sp.current_streak_days) FROM agora_subject_progress sp WHERE sp.user_id=u.id), 0)::int AS streak,
+                       COALESCE((SELECT da.minutes_studied FROM agora_daily_activity da WHERE da.user_id=u.id AND da.activity_date=current_date),0)::int AS today_minutes,
+                       (SELECT count(*)::int FROM agora_lesson_progress lp WHERE lp.user_id=u.id AND lp.status='completed') AS completed_lessons,
+                       (SELECT count(*)::int FROM agora_lessons l WHERE l.is_published=true) AS total_lessons
                 FROM agora_users u LEFT JOIN agora_user_profiles p ON p.user_id=u.id WHERE u.id=?
                 """, user.get("id"));
         return Map.of("user", normalizeRow(profile, Set.of("preferred_days")));
@@ -483,11 +520,12 @@ public class AgoraApiController implements WebMvcConfigurer {
                     """, user.get("id"), lesson.get("track_id"), xp, xp);
             jdbc.update("""
                     INSERT INTO agora_daily_activity(user_id,activity_date,minutes_studied,xp_earned,exercises_answered,goal_met)
-                    VALUES (?,current_date,10,?,?,false)
-                    ON CONFLICT(user_id,activity_date) DO UPDATE SET minutes_studied=agora_daily_activity.minutes_studied+10,
+                    VALUES (?,current_date,15,?,?,COALESCE((SELECT daily_goal_minutes FROM agora_user_profiles WHERE user_id=?),30)<=15)
+                    ON CONFLICT(user_id,activity_date) DO UPDATE SET minutes_studied=agora_daily_activity.minutes_studied+15,
                       xp_earned=agora_daily_activity.xp_earned+excluded.xp_earned,
-                      exercises_answered=agora_daily_activity.exercises_answered+excluded.exercises_answered
-                    """, user.get("id"), xp, exerciseCount);
+                      exercises_answered=agora_daily_activity.exercises_answered+excluded.exercises_answered,
+                      goal_met=agora_daily_activity.minutes_studied+15 >= COALESCE((SELECT daily_goal_minutes FROM agora_user_profiles WHERE user_id=?),30)
+                    """, user.get("id"), xp, exerciseCount, user.get("id"), user.get("id"));
             return true;
         }));
         if (!awarded) return ResponseEntity.ok(Map.of("ok", true, "xp", 0, "alreadyCompleted", true));
@@ -521,6 +559,25 @@ public class AgoraApiController implements WebMvcConfigurer {
 
     private void requireSessionSecret() {
         if (!sessions.configured()) throw new ApiException(503, "Configure SESSION_SECRET com uma chave aleatória de pelo menos 32 caracteres.");
+    }
+
+    private boolean isLoginRateLimited(String address) {
+        String key = sessions.fingerprint(address == null ? "unknown" : address);
+        Integer attempts = jdbc.queryForObject("SELECT COALESCE((SELECT attempts FROM agora_login_attempts WHERE client_key=? AND window_started_at >= now()-interval '15 minutes'),0)", Integer.class, key);
+        return attempts != null && attempts >= LOGIN_LIMIT;
+    }
+
+    private void recordLoginFailure(String address) {
+        String key = sessions.fingerprint(address == null ? "unknown" : address);
+        jdbc.update("""
+                INSERT INTO agora_login_attempts(client_key,window_started_at,attempts)
+                VALUES (?,now(),1)
+                ON CONFLICT(client_key) DO UPDATE SET
+                  window_started_at=CASE WHEN agora_login_attempts.window_started_at < now()-interval '15 minutes' THEN now() ELSE agora_login_attempts.window_started_at END,
+                  attempts=CASE WHEN agora_login_attempts.window_started_at < now()-interval '15 minutes' THEN 1 ELSE agora_login_attempts.attempts+1 END
+                """, key);
+        if (ThreadLocalRandom.current().nextInt(128) == 0)
+            jdbc.update("DELETE FROM agora_login_attempts WHERE window_started_at < now()-interval '1 day'");
     }
 
     private boolean validEmail(String email) { return email != null && email.length() <= 254 && EMAIL.matcher(email).matches(); }

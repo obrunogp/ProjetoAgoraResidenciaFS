@@ -14,7 +14,7 @@ O backend Java fica em `src/main/java/br/com/agora/`; a configuração do Spring
 
 Os arquivos de esquema e conteúdo ficam em `db/`. `npm run db:setup` prepara o banco local e configura automaticamente `DATABASE_URL` e `SESSION_SECRET`. O backend Java lê essas mesmas variáveis do `.env`. Para usar outro PostgreSQL, copie `.env.example` para `.env` e substitua os valores pelas credenciais correspondentes.
 
-Para preparar um PostgreSQL externo manualmente, aplique os arquivos SQL em ordem numérica, de `001-enem-questoes.sql` até `011-resumo-revisao-origem-da-vida.sql`. Os dois primeiros criam a base de questões ENEM, usuários, trilhas e tabelas de progresso; os seguintes adicionam e atualizam os conteúdos.
+Para preparar um PostgreSQL externo manualmente, aplique todos os arquivos SQL em ordem numérica, de `001-enem-questoes.sql` até `014-sessoes-e-limite-login.sql`. Eles criam e atualizam questões, usuários, trilhas, progresso, desafio diário, sessões revogáveis e limite compartilhado de login. Faça backup antes de aplicar atualizações em um banco existente.
 
 Em sistemas Unix, com as variáveis preenchidas no terminal, os dois arquivos base podem ser aplicados assim:
 
@@ -31,6 +31,10 @@ O segundo script guarda a classificação legada das questões em `enem_question
 As contas continuam usando os hashes scrypt existentes e sessão assinada em cookie HttpOnly; assim, as contas criadas pelo backend Node anterior permanecem válidas. Nunca coloque `DATABASE_URL` ou `SESSION_SECRET` no HTML ou no navegador. O arquivo `.env` é local e ignorado pelo Git.
 
 O endpoint `http://localhost:3000/api/health` mostra se o backend Java consegue acessar o banco. A interface mantém tema e estado auxiliar no `localStorage`; contas, conteúdo, respostas e progresso das trilhas usam o PostgreSQL.
+
+## Hospedagem
+
+Use um serviço que execute Java 21+ e um PostgreSQL gerenciado. Configure `DATABASE_URL`, `SESSION_SECRET` (chave aleatória com pelo menos 32 caracteres), `NODE_ENV=production` e `PORT` como variáveis secretas/de ambiente no provedor. O servidor escuta em todas as interfaces por padrão; mantenha-o atrás de HTTPS fornecido pelo proxy/plataforma. O cookie de sessão será `HttpOnly`, `SameSite=Lax` e `Secure` em produção. Aplique as migrações SQL de `db/` em ordem antes de iniciar o backend e restrinja o acesso de rede ao banco ao serviço da aplicação. Não use o banco local criado por `npm start` como banco de produção.
 
 ## Avatares
 

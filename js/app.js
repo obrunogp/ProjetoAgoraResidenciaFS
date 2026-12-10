@@ -105,6 +105,7 @@
     const state = {
       loggedIn: false,
       authMode: "login",
+      registrationFlow: false,
       name: "Estudante ENEM",
       avatarCustomization: {
         styleVersion: 2,
@@ -139,6 +140,22 @@
     };
     let selectedQuizOption = null;
     const PROGRESS_STORAGE_KEY = "agora-study-progress-v1";
+    function progressStorageKey() {
+      return state.apiUser?.id ? `${PROGRESS_STORAGE_KEY}:${state.apiUser.id}` : PROGRESS_STORAGE_KEY;
+    }
+
+    function resetAccountLocalProgress() {
+      state.unlockedIndex = { matematica: 0, natureza: 0, humanas: 0, linguagens: 0 };
+      state.activeNodeIndex = 0;
+      state.todayMins = 0;
+      state.todayDone = false;
+      state.streak = 0;
+      state.xp = 0;
+      state.databaseCompletedLessons = 0;
+      state.databaseTotalLessons = 0;
+      state.dbTracks = null;
+      state.dbTracksLoaded = false;
+    }
 
     async function apiRequest(path, options = {}) {
       const response = await fetch(path, {
@@ -196,6 +213,10 @@
       state.days = Array.isArray(user.preferred_days) ? user.preferred_days : state.days;
       state.xp = Number(user.xp_total || 0);
       state.streak = Number(user.streak || 0);
+      state.todayMins = Number(user.today_minutes || 0);
+      state.todayDone = state.todayMins >= state.goalMins;
+      state.databaseCompletedLessons = Number(user.completed_lessons || 0);
+      state.databaseTotalLessons = Number(user.total_lessons || 0);
       try { if (user.avatar_key) state.avatarCustomization = { ...state.avatarCustomization, ...JSON.parse(user.avatar_key) }; } catch {}
       if (state.avatarCustomization.styleVersion !== 2) {
         state.avatarCustomization = { ...state.avatarCustomization, ...DEFAULT_AVATAR_CUSTOMIZATION };
@@ -241,7 +262,7 @@
     function saveProgress() {
       try {
         state.lastStudyDate = localDateKey();
-        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(progressStorageKey(), JSON.stringify(state));
       } catch (error) {
         // O armazenamento é opcional para a demonstração.
       }
@@ -405,8 +426,7 @@
         nav.innerHTML = `
           ${themeToggleMarkup()}
           <button class="nav-hub-btn" onclick="openHub('subjects')">🏠 Hub do Aluno</button>
-          <button class="nav-link" onclick="goToScreen('home')">Início</button>
-          <button class="nav-link" onclick="goToScreen('login')">Conta</button>
+          <button class="nav-link" onclick="openAccount()">Conta</button>
         `;
       } else {
         nav.innerHTML = `
@@ -416,6 +436,68 @@
           <button class="nav-cta" onclick="goToScreen('login')">Conta</button>
         `;
       }
+    }
+
+    async function openAccount() {
+      if (!state.loggedIn) { goToScreen('login'); return; }
+      try {
+        const { user } = await apiRequest('/api/me');
+        document.getElementById('account-name-value').textContent = user.display_name || '';
+        document.getElementById('account-email-value').textContent = user.email || '';
+        document.getElementById('account-name-input').value = user.display_name || '';
+        document.getElementById('account-email-input').value = user.email || '';
+        document.getElementById('account-current-password').value = '';
+        document.getElementById('account-feedback').textContent = '';
+        cancelAccountEdit('name'); cancelAccountEdit('email');
+        goToScreen('account');
+      } catch (error) { alert(error.message); }
+    }
+
+    function editAccountField(field) {
+      document.getElementById(`account-${field}-editor`).hidden = false;
+      document.getElementById(`account-${field}-input`).focus();
+    }
+
+    function cancelAccountEdit(field) {
+      const editor = document.getElementById(`account-${field}-editor`);
+      if (editor) editor.hidden = true;
+      if (field === 'email') document.getElementById('account-current-password').value = '';
+    }
+
+    async function saveAccountField(field) {
+      const feedback = document.getElementById('account-feedback');
+      const button = document.querySelector(`#account-${field}-editor .btn-primary`);
+      button.disabled = true;
+      feedback.textContent = '';
+      try {
+        const name = field === 'name' ? document.getElementById('account-name-input').value.trim() : document.getElementById('account-name-value').textContent;
+        const email = field === 'email' ? document.getElementById('account-email-input').value.trim() : document.getElementById('account-email-value').textContent;
+        const result = await apiRequest('/api/account', { method: 'PUT', body: JSON.stringify({
+          displayName: name,
+          email,
+          currentPassword: field === 'email' ? document.getElementById('account-current-password').value : null
+        }) });
+        state.name = result.displayName;
+        state.apiUser.display_name = result.displayName;
+        state.apiUser.email = result.email;
+        document.getElementById('account-name-value').textContent = result.displayName;
+        document.getElementById('account-email-value').textContent = result.email;
+        document.getElementById('account-name-input').value = result.displayName;
+        document.getElementById('account-email-input').value = result.email;
+        document.getElementById('account-current-password').value = '';
+        cancelAccountEdit(field);
+        renderHub();
+        feedback.textContent = field === 'name' ? 'Nome atualizado.' : 'E-mail atualizado.';
+      } catch (error) { feedback.textContent = error.message; }
+      finally { button.disabled = false; }
+    }
+
+    async function logout() {
+      try { await apiRequest('/api/auth/logout', { method: 'POST' }); }
+      catch (error) { alert(error.message); return; }
+      state.loggedIn = false;
+      state.apiUser = null;
+      goToScreen('home');
     }
 
     function themeToggleMarkup() {
@@ -444,8 +526,21 @@
     }
 
     function startRegistration() {
+      state.registrationFlow = true;
+      state.apiUser = null;
+      state.loggedIn = false;
+      state.name = "Estudante ENEM";
+      state.goalMins = 30;
+      state.days = ["Seg", "Ter", "Qua", "Qui", "Sex"];
+      state.avatarCustomization = { ...DEFAULT_AVATAR_CUSTOMIZATION };
+      document.querySelectorAll("#screen-goal .option-card").forEach(card => {
+        const mins = Number(card.getAttribute("onclick")?.match(/selectGoal\((\d+)/)?.[1]);
+        card.classList.toggle("selected", mins === state.goalMins);
+      });
+      document.querySelectorAll("#days-container .day-pill").forEach(button => button.classList.toggle("selected", state.days.includes(button.textContent.trim())));
+      updateDaysSummary();
       switchAuthMode("register");
-      goToScreen("login");
+      goToScreen("goal");
     }
 
     function startLogin() {
@@ -490,6 +585,18 @@
       document.getElementById("auth-submit-btn").textContent = mode === "register" ? "Criar conta e ir ao Hub →" : "Entrar no Hub do Aluno →";
     }
 
+    function continueAfterPlanning() {
+      if (state.registrationFlow) {
+        document.getElementById("login-name-input").value = "";
+        document.getElementById("login-email-input").value = "";
+        document.getElementById("login-password-input").value = "";
+        switchAuthMode("register");
+        goToScreen("login");
+        return;
+      }
+      goToScreen("profile-setup");
+    }
+
     async function handleLoginSubmit(e) {
       e.preventDefault();
       setAuthFeedback("");
@@ -502,10 +609,16 @@
           state.apiUser = data.user;
           state.loggedIn = true;
           state.name = data.user.display_name;
-          await loadDatabaseTracks();
-          openHub("subjects");
+          resetAccountLocalProgress();
+          document.getElementById("setup-name-input").value = state.name;
+          document.getElementById("avatar-preview-name-input").value = state.name;
+          state.registrationFlow = false;
+          saveProgress();
+          enterAvatarEditor("onboarding");
         } else {
           await apiRequest("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+          state.apiUser = null;
+          resetAccountLocalProgress();
           await restoreDatabaseProfile();
           await loadDatabaseTracks();
           openHub("subjects");
@@ -1008,9 +1121,11 @@
         ? `<img class="icon-inline" src="./assets/icons/check.svg" alt=""> Meta batida!`
         : `${todayPct}%`;
 
-      const doneCount = totalCompleted();
-      const overallPct = Math.round((doneCount / 32) * 100);
+      const doneCount = state.apiUser ? Number(state.databaseCompletedLessons || 0) : totalCompleted();
+      const totalLessons = state.apiUser ? Number(state.databaseTotalLessons || 0) : 32;
+      const overallPct = totalLessons ? Math.min(100, Math.round((doneCount / totalLessons) * 100)) : 0;
       document.getElementById("hub-total-done").textContent = doneCount;
+      document.getElementById("hub-total-lessons").textContent = totalLessons;
       document.getElementById("hub-overall-pct").textContent = `${overallPct}%`;
       document.getElementById("hub-overall-bar").style.width = `${overallPct}%`;
 
@@ -1959,7 +2074,9 @@
           closeLesson();
           state.dbLesson = null;
           state.dbTracksLoaded = false;
+          await restoreDatabaseProfile();
           await loadDatabaseTracks();
+          renderHub();
           await openStudyTrack(trackSlug);
         } catch (error) {
           alert(error.message);
